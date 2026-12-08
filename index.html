@@ -1,0 +1,3868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FIND SHERLOCK: The Baker Street Disappearance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    /* Custom Retro Pixel & Victorian Styling */
+    :root {
+      --bg-dark: #0f1117;
+      --panel-bg: #181b24;
+      --border-gold: #d4a348;
+      --accent-crimson: #9e2a2b;
+      --text-parchment: #f0e6d2;
+      --fog-gray: #8d99ae;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-parchment);
+      font-family: 'VT323', monospace;
+      overflow: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-victorian {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-retro {
+      font-family: 'VT323', monospace;
+    }
+
+    /* Crisp pixelated canvas rendering */
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    /* Retro RPG Beveled Frame */
+    .rpg-box {
+      background: linear-gradient(180deg, #1d212d 0%, #12151d 100%);
+      border: 3px solid #d4a348;
+      box-shadow:
+        0 0 0 3px #0a0c10,
+        inset 0 0 0 2px #5e4722,
+        0 10px 25px rgba(0, 0, 0, 0.85);
+      border-radius: 6px;
+    }
+
+    .rpg-btn {
+      background: linear-gradient(180deg, #2b3142 0%, #1a1e29 100%);
+      border: 2px solid #d4a348;
+      color: #f0e6d2;
+      box-shadow: 0 4px 0 #5e4722, 0 6px 12px rgba(0,0,0,0.6);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .rpg-btn:hover {
+      background: linear-gradient(180deg, #3a4259 0%, #242938 100%);
+      border-color: #f7c96e;
+      color: #fff;
+    }
+
+    .rpg-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #5e4722, 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .rpg-btn-crimson {
+      background: linear-gradient(180deg, #9e2a2b 0%, #6b191a 100%);
+      border-color: #f4b942;
+      box-shadow: 0 4px 0 #3d0c0d, 0 6px 15px rgba(158, 42, 43, 0.5);
+    }
+
+    .rpg-btn-crimson:hover {
+      background: linear-gradient(180deg, #b83335 0%, #821e20 100%);
+    }
+
+    /* Subtle CRT scanlines overlay */
+    .scanlines {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    /* Gaslight flicker animation */
+    @keyframes flicker {
+      0%, 100% { opacity: 1; text-shadow: 0 0 14px rgba(244, 185, 66, 0.75); }
+      50% { opacity: 0.92; text-shadow: 0 0 8px rgba(244, 185, 66, 0.45); }
+      72% { opacity: 0.98; text-shadow: 0 0 18px rgba(244, 185, 66, 0.85); }
+    }
+
+    .gaslight-glow {
+      animation: flicker 3.2s infinite ease-in-out;
+    }
+
+    /* Magnifying glass search orbit on loading screen */
+    @keyframes searchOrbit {
+      0% { transform: translate(-12px, -8px) rotate(-10deg); }
+      25% { transform: translate(12px, -6px) rotate(8deg); }
+      50% { transform: translate(10px, 10px) rotate(12deg); }
+      75% { transform: translate(-10px, 8px) rotate(-8deg); }
+      100% { transform: translate(-12px, -8px) rotate(-10deg); }
+    }
+
+    .search-anim {
+      animation: searchOrbit 2.2s infinite ease-in-out;
+    }
+
+    /* Animated Voice Equalizer Bars */
+    @keyframes voiceBar {
+      0%, 100% { height: 4px; }
+      50% { height: 16px; }
+    }
+    .voice-eq-bar {
+      width: 3px;
+      background-color: #fbbf24;
+      border-radius: 2px;
+      animation: voiceBar 0.45s infinite ease-in-out;
+    }
+    .voice-eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .voice-eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .voice-eq-bar:nth-child(4) { animation-delay: 0.1s; }
+
+    /* Cinematic Cutscene Letterbox Bars */
+    .letterbox-bar {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Scrollbar for Case Notebook */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #10131a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #5e4722;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4a348;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden select-none">
+
+  <!-- Subtle CRT Scanline Layer -->
+  <div class="scanlines fixed inset-0 z-50"></div>
+
+  <!-- =========================================================
+       SCREEN 1: HOME / TITLE SCREEN
+  ========================================================= -->
+  <div id="home-screen" class="relative w-full h-full flex flex-col items-center justify-center p-4 z-30">
+    <!-- Animated Title Background Canvas (Rain, Fog & London Skyline) -->
+    <canvas id="title-bg-canvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+
+    <!-- Main Title Card -->
+    <div class="relative z-10 max-w-2xl w-full rpg-box p-6 sm:p-10 text-center flex flex-col items-center backdrop-blur-xs bg-opacity-90">
+      <!-- Top Victorian Emblem -->
+      <div class="flex items-center justify-center gap-3 mb-3 text-amber-400">
+        <span class="h-0.5 w-10 sm:w-16 bg-amber-500/60"></span>
+        <span class="font-pixel text-[10px] sm:text-xs tracking-widest uppercase text-amber-300">London • November 1895</span>
+        <span class="h-0.5 w-10 sm:w-16 bg-amber-500/60"></span>
+      </div>
+
+      <!-- Pixel Art Badge Icon (Deerstalker & Magnifying Glass SVG) -->
+      <div class="mb-4 p-3 rounded-full bg-amber-950/50 border-2 border-amber-500/70 shadow-lg">
+        <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 32 32" fill="none">
+          <!-- Magnifying glass rim & handle -->
+          <rect x="6" y="6" width="12" height="12" rx="6" stroke="#f4b942" stroke-width="2.5" fill="#1e293b"/>
+          <circle cx="10" cy="10" r="1.5" fill="#93c5fd" opacity="0.8"/>
+          <path d="M16 16L25 25" stroke="#d4a348" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 18L25 25" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- Main Title -->
+      <h1 class="font-pixel text-2xl sm:text-4xl md:text-5xl text-amber-400 tracking-wider leading-tight mb-2 gaslight-glow">
+        FIND SHERLOCK
+      </h1>
+      <h2 class="font-victorian text-base sm:text-xl md:text-2xl font-bold text-amber-100/90 tracking-widest uppercase mb-4">
+        The Baker Street Disappearance
+      </h2>
+
+      <!-- Subtitle Badge -->
+      <div class="px-4 py-1.5 mb-6 rounded bg-slate-900/90 border border-amber-600/50 text-amber-200 text-lg sm:text-xl tracking-wide">
+        Play as <span class="text-amber-400 font-bold">Dr. John Watson</span> &amp; The Baker Street Allies
+      </div>
+
+      <!-- Short Lore Blurb -->
+      <p class="text-slate-300 text-lg sm:text-xl max-w-lg leading-snug mb-8">
+        Fog blankets the cobblestones of London. Sherlock Holmes vanished at midnight leaving only a cryptic cipher. Roam the gaslit streets, question witnesses, and uncover the truth!
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md">
+        <button id="btn-start-game" class="rpg-btn rpg-btn-crimson w-full sm:w-auto flex-1 py-3.5 px-6 rounded font-pixel text-xs sm:text-sm tracking-wider uppercase">
+          ▶ Start Investigation
+        </button>
+        <button id="btn-how-to-play" class="rpg-btn w-full sm:w-auto py-3.5 px-5 rounded font-pixel text-xs tracking-wider uppercase">
+          ? How to Play
+        </button>
+      </div>
+
+      <!-- Bottom Sound & Companion Toggle Bar -->
+      <div class="mt-6 pt-4 border-t border-amber-500/20 w-full flex flex-wrap items-center justify-between gap-3 text-base sm:text-lg text-slate-300">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-sound-home" class="flex items-center gap-2 px-3 py-1 rounded bg-slate-800/80 border border-slate-600 hover:border-amber-400 transition cursor-pointer">
+            <span id="sound-icon-home">🔇</span>
+            <span id="sound-label-home">Theme &amp; Rain: OFF</span>
+          </button>
+          <button id="btn-voice-home" class="flex items-center gap-2 px-3 py-1 rounded bg-slate-800/80 border border-amber-500/60 hover:border-amber-300 transition cursor-pointer text-amber-200">
+            <span id="voice-icon-home">🗣️</span>
+            <span id="voice-label-home">Voice: ON</span>
+          </button>
+        </div>
+        <span class="text-amber-400/80 text-sm sm:text-base">3-Act Story • WASD + [E] Talk</span>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="how-to-play-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+      <div class="rpg-box max-w-lg w-full p-6 sm:p-8 relative">
+        <h3 class="font-pixel text-base sm:text-lg text-amber-400 mb-4 border-b border-amber-500/30 pb-3">
+          DETECTIVE FIELD MANUAL
+        </h3>
+        <div class="space-y-3 text-lg sm:text-xl text-slate-200 leading-snug">
+          <p><strong class="text-amber-300">1. ROAM LONDON:</strong> Use <span class="px-1.5 py-0.5 bg-slate-800 border border-amber-500/50 rounded text-amber-300 font-mono text-base">W A S D</span> or <span class="px-1.5 py-0.5 bg-slate-800 border border-amber-500/50 rounded text-amber-300 font-mono text-base">Arrow Keys</span> to guide Detective Watson &amp; his ally through the rain-slicked streets.</p>
+          <p><strong class="text-amber-300">2. QUESTION WITNESSES:</strong> Approach townsfolk with a <span class="text-amber-400 font-bold">[!]</span> icon and press <span class="px-1.5 py-0.5 bg-slate-800 border border-amber-500/50 rounded text-amber-300 font-mono text-base">E</span> or <span class="px-1.5 py-0.5 bg-slate-800 border border-amber-500/50 rounded text-amber-300 font-mono text-base">SPACE</span> to interrogate them.</p>
+          <p><strong class="text-amber-300">3. THREE-CHAPTER STORY:</strong> Uncover clues in each Act, survive Professor Moriarty's ambushes in cinematic cutscenes, and rescue Sherlock in Act III!</p>
+          <p><strong class="text-amber-300">4. CASE NOTEBOOK:</strong> Press <span class="px-1.5 py-0.5 bg-slate-800 border border-amber-500/50 rounded text-amber-300 font-mono text-base">C</span> anytime to inspect deduced clues.</p>
+        </div>
+        <div class="mt-6 text-right">
+          <button id="btn-close-howto" class="rpg-btn px-6 py-2.5 rounded font-pixel text-xs uppercase">
+            Understood
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 2: RETRO LOADING SCREEN
+  ========================================================= -->
+  <div id="loading-screen" class="hidden fixed inset-0 z-30 bg-[#0b0d13] flex flex-col items-center justify-center p-6">
+    <div class="rpg-box max-w-md w-full p-8 text-center flex flex-col items-center">
+      <!-- Animated Magnifying Glass over Clues -->
+      <div class="relative w-24 h-24 mb-6 flex items-center justify-center bg-slate-900 rounded-full border-2 border-amber-500/60 shadow-inner">
+        <!-- Map grid lines -->
+        <div class="absolute inset-2 rounded-full border border-dashed border-amber-400/30"></div>
+        <span class="text-3xl opacity-50">📜</span>
+        <!-- Moving Magnifying Glass -->
+        <div class="search-anim absolute">
+          <svg class="w-12 h-12" viewBox="0 0 32 32" fill="none">
+            <circle cx="13" cy="13" r="8" stroke="#f4b942" stroke-width="3" fill="rgba(56, 189, 248, 0.15)"/>
+            <path d="M19 19L27 27" stroke="#d4a348" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <h2 id="loading-chapter-title" class="font-pixel text-sm sm:text-base text-amber-400 tracking-wider mb-3">
+        ACT I: SHADOWS OVER BAKER STREET
+      </h2>
+
+      <!-- Rotating Detective Flavor Text -->
+      <p id="loading-flavor-text" class="text-xl text-amber-100/90 h-14 flex items-center justify-center mb-5 italic">
+        "Consulting the London street map..."
+      </p>
+
+      <!-- Retro Segmented Progress Bar -->
+      <div class="w-full h-6 bg-slate-950 border-2 border-amber-500/80 rounded p-1 overflow-hidden">
+        <div id="loading-bar-fill" class="h-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300 transition-all duration-100 rounded-xs" style="width: 0%;"></div>
+      </div>
+      <div id="loading-percent" class="mt-2 font-pixel text-[10px] text-amber-300/80">0%</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 3: MAIN RPG GAMEPLAY
+  ========================================================= -->
+  <div id="game-screen" class="hidden relative w-full h-full bg-[#0a0c10]">
+    <!-- Fullscreen Pixel Art Game World Canvas -->
+    <canvas id="game-canvas" class="w-full h-full block"></canvas>
+
+    <!-- TOP HUD BAR -->
+    <div id="game-hud" class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+      <!-- Left: Chapter, District & Ally Info -->
+      <div class="rpg-box px-3.5 py-2 pointer-events-auto flex items-center gap-3">
+        <div class="w-9 h-9 rounded bg-amber-950 border border-amber-500 flex items-center justify-center text-xl shadow">
+          🕵️‍♂️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="hud-act-badge" class="px-1.5 py-0.5 rounded bg-rose-900/90 border border-amber-400 font-pixel text-[9px] text-amber-200">ACT I</span>
+            <span class="text-xs font-pixel text-amber-400 tracking-wide" id="hud-location">221B BAKER STREET</span>
+          </div>
+          <div class="text-base sm:text-lg text-slate-300 leading-tight flex items-center gap-2 mt-0.5">
+            <span>Lead: <strong class="text-amber-200">Det. Watson</strong></span>
+            <span class="text-amber-500">•</span>
+            <button id="btn-switch-ally" title="Switch Companion" class="text-amber-300 hover:text-amber-100 underline cursor-pointer text-base">
+              Ally: <span id="hud-ally-name">Wiggins</span> ↻
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Active Objective Pill -->
+      <div class="hidden xl:flex rpg-box px-4 py-2 pointer-events-auto items-center gap-2 max-w-md">
+        <span class="text-amber-400 text-lg">🧭</span>
+        <span id="hud-objective-text" class="text-base text-amber-100 leading-tight">
+          Act I: Question 3 witnesses around Baker St. &amp; Bloomsbury.
+        </span>
+      </div>
+
+      <!-- Right: Clues Counter, Notebook, Voice & Sound -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button id="btn-open-notebook" class="rpg-btn px-3 py-2 rounded flex items-center gap-2">
+          <span class="text-lg">📓</span>
+          <div class="text-left">
+            <div class="font-pixel text-[10px] sm:text-xs text-amber-300">CLUES: <span id="hud-clue-count">0/3</span></div>
+            <div class="text-xs text-slate-300 hidden sm:block">Notebook [C]</div>
+          </div>
+        </button>
+
+        <button id="btn-voice-game" class="rpg-btn px-2.5 py-2 rounded flex items-center gap-1.5 text-sm sm:text-base border-amber-400" title="Toggle NPC Voice Dialogues">
+          <span id="voice-icon-game">🗣️</span>
+          <span id="voice-label-game" class="hidden md:inline font-pixel text-[10px] text-amber-200">VOICE: ON</span>
+        </button>
+
+        <button id="btn-sound-game" class="rpg-btn p-2.5 rounded text-lg" title="Toggle Rain & Sherlock Theme">
+          <span id="sound-icon-game">🔇</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CINEMATIC CUTSCENE OVERLAY (Letterbox Movie Mode) -->
+    <div id="cutscene-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex flex-col justify-between">
+      <!-- Top Cinema Bar -->
+      <div class="w-full h-16 sm:h-20 bg-black border-b-2 border-amber-500/40 flex items-center justify-between px-6 pointer-events-auto">
+        <div class="flex items-center gap-3">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+          <span id="cutscene-chapter-label" class="font-pixel text-[10px] sm:text-xs text-amber-400 tracking-widest uppercase">
+            CINEMATIC SEQUENCE • MORIARTY'S TRAP
+          </span>
+        </div>
+        <button id="btn-skip-cutscene" class="px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-amber-500/50 font-pixel text-[9px] text-amber-200 cursor-pointer">
+          SKIP SCENE ⏭
+        </button>
+      </div>
+
+      <!-- Bottom Cinema Bar & Subtitle Box -->
+      <div class="w-full bg-gradient-to-t from-black via-black/95 to-black/80 border-t-2 border-amber-500/50 p-4 sm:p-6 pointer-events-auto">
+        <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-4">
+          <canvas id="cutscene-portrait" width="96" height="96" class="w-20 h-20 sm:w-24 sm:h-24 rounded border-2 border-rose-500 bg-slate-950 shrink-0 shadow-lg"></canvas>
+          <div class="flex-1 text-center sm:text-left">
+            <div id="cutscene-speaker" class="font-pixel text-xs sm:text-sm text-rose-400 mb-1.5 tracking-wider">
+              PROFESSOR JAMES MORIARTY
+            </div>
+            <p id="cutscene-subtitle" class="text-xl sm:text-2xl text-amber-50 leading-snug min-h-[3.5rem]">
+              "Did you truly think catching Holmes would be so elementary, Doctor?"
+            </p>
+          </div>
+          <button id="btn-cutscene-next" class="rpg-btn rpg-btn-crimson px-5 py-3 rounded font-pixel text-xs shrink-0">
+            CONTINUE ▶
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION (Clue Found / Gate Unlocked) -->
+    <div id="toast-notification" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 rpg-box px-5 py-3 border-amber-300 bg-slate-900/95 text-center shadow-2xl transition-all">
+      <div class="font-pixel text-xs text-amber-400 mb-1" id="toast-title">NEW CLUE DISCOVERED!</div>
+      <div class="text-xl text-amber-100" id="toast-body">Dropped Magnifying Glass added to Notebook.</div>
+    </div>
+
+    <!-- INTERACTION PROMPT PILL (Appears when near an NPC or Gate) -->
+    <div id="interact-prompt" class="hidden fixed bottom-28 sm:bottom-12 left-1/2 -translate-x-1/2 z-20">
+      <button id="btn-interact-action" class="rpg-btn rpg-btn-crimson px-5 py-2.5 rounded-full font-pixel text-xs flex items-center gap-2 shadow-xl animate-bounce">
+        <span>💬</span>
+        <span id="interact-prompt-text">TALK TO NPC [E]</span>
+      </button>
+    </div>
+
+    <!-- RETRO RPG DIALOGUE BOX -->
+    <div id="dialogue-modal" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[95%] max-w-3xl z-30 rpg-box p-4 sm:p-6">
+      <div class="flex flex-col sm:flex-row gap-4 items-start">
+        <!-- Pixel Portrait Canvas -->
+        <div class="shrink-0 flex flex-row sm:flex-col items-center gap-3">
+          <div class="relative">
+            <canvas id="portrait-canvas" width="96" height="96" class="w-20 h-20 sm:w-24 sm:h-24 rounded border-2 border-amber-500 bg-slate-900 shadow-inner"></canvas>
+            <!-- Speaking Voice Equalizer Badge -->
+            <div id="voice-speaking-indicator" class="hidden absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-1 rounded-full bg-slate-950 border border-amber-400 flex items-end gap-0.5 h-5 shadow">
+              <span class="voice-eq-bar"></span>
+              <span class="voice-eq-bar"></span>
+              <span class="voice-eq-bar"></span>
+              <span class="voice-eq-bar"></span>
+            </div>
+          </div>
+          <span id="dialogue-role" class="text-[11px] font-pixel text-amber-400/90 uppercase text-center max-w-[6.5rem] leading-tight">WITNESS</span>
+        </div>
+
+        <!-- Dialogue Content -->
+        <div class="flex-1 w-full">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 pb-1.5 mb-2">
+            <h4 id="dialogue-speaker" class="font-pixel text-xs sm:text-sm text-amber-300">INSPECTOR LESTRADE</h4>
+            <div class="flex items-center gap-2">
+              <button id="btn-replay-voice" title="Replay Voice Line" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-200 text-xs cursor-pointer">
+                🔊 Replay
+              </button>
+              <span id="dialogue-clue-badge" class="hidden px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-pixel">
+                + CLUE RECORDED
+              </span>
+            </div>
+          </div>
+          <p id="dialogue-text" class="text-xl sm:text-2xl text-slate-100 leading-snug min-h-[4.2rem] mb-3"></p>
+          <div class="flex justify-end">
+            <button id="btn-dialogue-next" class="rpg-btn rpg-btn-crimson px-4 py-2 rounded font-pixel text-xs">
+              NEXT [E] ▶
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE NOTEBOOK MODAL -->
+    <div id="notebook-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+      <div class="rpg-box max-w-2xl w-full max-h-[85vh] flex flex-col p-5 sm:p-7">
+        <div class="flex items-center justify-between border-b border-amber-500/30 pb-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">📓</span>
+            <h3 class="font-pixel text-sm sm:text-base text-amber-400">DR. WATSON'S CASE NOTEBOOK</h3>
+          </div>
+          <button id="btn-close-notebook" class="rpg-btn px-3 py-1.5 rounded font-pixel text-xs">✕ [C]</button>
+        </div>
+
+        <!-- Clues Grid -->
+        <div id="notebook-clues-list" class="flex-1 overflow-y-auto space-y-3 pr-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Deduction Status Footer -->
+        <div class="mt-4 pt-3 border-t border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-2 text-lg">
+          <span id="notebook-deduction-status" class="text-amber-200">Gather all clues in this Act to advance the investigation.</span>
+          <span class="font-pixel text-xs text-amber-400" id="notebook-progress-pill">0 / 3 CLUES</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY / CASE CLOSED MODAL -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+      <div class="rpg-box max-w-xl w-full p-6 sm:p-8 text-center border-amber-400">
+        <div class="inline-block px-3 py-1 mb-3 rounded bg-amber-500/20 border border-amber-400 font-pixel text-xs text-amber-300">
+          ALL 3 ACTS COMPLETED
+        </div>
+        <h2 class="font-pixel text-xl sm:text-3xl text-amber-400 mb-2 gaslight-glow">
+          CASE CLOSED!
+        </h2>
+        <p class="font-victorian text-lg sm:text-xl text-amber-100 mb-4">
+          "Brilliant deduction, Detective Watson!"
+        </p>
+        <p class="text-lg sm:text-xl text-slate-300 leading-snug mb-6">
+          Across three perilous chapters through rain-swept London, you outsmarted Professor Moriarty's decoy traps, thwarted his clocktower ambush, and rescued Sherlock Holmes at the Old Thames Warehouse!
+        </p>
+
+        <!-- Stats Box -->
+        <div class="grid grid-cols-2 gap-3 bg-slate-900/90 border border-amber-500/40 rounded p-4 mb-6">
+          <div>
+            <div class="font-pixel text-[10px] text-slate-400 mb-1">TOTAL CLUES DEDUCED</div>
+            <div id="victory-clues" class="font-pixel text-base sm:text-lg text-amber-400">9 / 9</div>
+          </div>
+          <div>
+            <div class="font-pixel text-[10px] text-slate-400 mb-1">TIME TAKEN</div>
+            <div id="victory-time" class="font-pixel text-base sm:text-lg text-emerald-400">03:15</div>
+          </div>
+        </div>
+
+        <button id="btn-play-again" class="rpg-btn rpg-btn-crimson w-full py-3.5 rounded font-pixel text-xs sm:text-sm uppercase">
+          ↻ Play 3-Act Story Again
+        </button>
+      </div>
+    </div>
+
+    <!-- MOBILE / TOUCH ON-SCREEN D-PAD & ACTION BUTTONS (Visible on small screens or touch) -->
+    <div id="mobile-controls" class="sm:hidden fixed bottom-4 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
+      <!-- D-Pad -->
+      <div class="grid grid-cols-3 gap-1.5 w-36 h-36 pointer-events-auto opacity-85">
+        <div></div>
+        <button data-dir="up" class="dpad-btn rpg-btn rounded flex items-center justify-center text-xl">▲</button>
+        <div></div>
+        <button data-dir="left" class="dpad-btn rpg-btn rounded flex items-center justify-center text-xl">◀</button>
+        <div class="bg-slate-900/60 rounded border border-amber-500/30"></div>
+        <button data-dir="right" class="dpad-btn rpg-btn rounded flex items-center justify-center text-xl">▶</button>
+        <div></div>
+        <button data-dir="down" class="dpad-btn rpg-btn rounded flex items-center justify-center text-xl">▼</button>
+        <div></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col gap-2 pointer-events-auto">
+        <button id="mobile-btn-notebook" class="rpg-btn px-4 py-3 rounded-full font-pixel text-[10px]">📓 CLUES</button>
+        <button id="mobile-btn-talk" class="rpg-btn rpg-btn-crimson px-5 py-4 rounded-full font-pixel text-xs">TALK [E]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GAME ENGINE & RETRO AUDIO SCRIPT
+  ========================================================= -->
+  <script>
+    /**
+     * Authentic British Neural & Natural Voice Dialogue Engine
+     * Prioritizes Gemini Neural TTS (with British Victorian acting direction) and
+     * falls back to the highest-quality Natural/Neural en-GB voices in the browser.
+     */
+    class VoiceDialogueEngine {
+      constructor() {
+        this.supported = 'speechSynthesis' in window;
+        this.enabled = true;
+        this.voices = [];
+        this.currentUtterance = null;
+        this.currentAudio = null;
+        this.audioCache = new Map();
+        this.speechRequestId = 0;
+
+        if (this.supported) {
+          const loadVoices = () => {
+            this.voices = window.speechSynthesis.getVoices();
+          };
+          loadVoices();
+          window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) {
+          this.stop();
+        }
+        return this.enabled;
+      }
+
+      stop() {
+        this.speechRequestId++;
+        if (this.currentAudio) {
+          try {
+            this.currentAudio.pause();
+            this.currentAudio.currentTime = 0;
+          } catch (e) {}
+          this.currentAudio = null;
+        }
+        if (this.supported) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (e) {}
+        }
+        const eq = document.getElementById('voice-speaking-indicator');
+        if (eq) eq.classList.add('hidden');
+      }
+
+      // Score and select the most natural, non-robotic British English (en-GB) voice
+      pickBestBritishVoice(profile = {}) {
+        if (!this.voices || this.voices.length === 0) return null;
+        const gender = profile.gender || 'male';
+        const role = (profile.dialect || '').toLowerCase();
+
+        // Filter strictly for British English first, then Commonwealth/English
+        const ukVoices = this.voices.filter(v =>
+          v.lang && (v.lang.toLowerCase() === 'en-gb' || v.lang.toLowerCase() === 'en_gb')
+        );
+        const enVoices = this.voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        const pool = ukVoices.length > 0 ? ukVoices : (enVoices.length > 0 ? enVoices : this.voices);
+
+        // Rank voices: Neural / Natural / Online / Google UK / Apple Enhanced voices sound dramatically more human
+        const scoreVoice = (v) => {
+          const name = v.name.toLowerCase();
+          let score = 0;
+          if (v.lang && v.lang.toLowerCase().includes('gb')) score += 50;
+          if (/natural|neural|online|premium|enhanced|wavenet|studio/i.test(name)) score += 45;
+          if (/google uk english|libby|ryan|sonia|thomas|arthur|daniel|oliver|serena|kate|george|alfie|maisie/i.test(name)) score += 35;
+          if (/espeak|robot|synthetic|compact/i.test(name)) score -= 50;
+
+          const isFemName = /female|woman|libby|sonia|hazel|kate|serena|victoria|maisie|samantha|zira/i.test(name);
+          const isMaleName = /male|man|ryan|thomas|daniel|arthur|george|oliver|alfie|david|alex/i.test(name);
+
+          if (gender === 'female') {
+            if (isFemName) score += 30;
+            if (isMaleName) score -= 25;
+          } else {
+            if (isMaleName) score += 30;
+            if (isFemName) score -= 25;
+          }
+
+          // Subtle voice variety among UK voices based on character archetype
+          if (role.includes('posh') && /arthur|oliver|daniel|serena|kate/i.test(name)) score += 12;
+          if (role.includes('cockney') && /alfie|ryan|libby/i.test(name)) score += 12;
+          return score;
+        };
+
+        const ranked = [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+        return ranked[0] || null;
+      }
+
+      // Convert raw signed 16-bit PCM from Gemini TTS into a playable WAV Blob
+      pcmToWav(pcm16, sampleRate = 24000) {
+        const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+        const view = new DataView(buffer);
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcm16.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcm16.length * 2, true);
+        for (let i = 0; i < pcm16.length; i++) {
+          view.setInt16(44 + i * 2, pcm16[i], true);
+        }
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      // Attempt expressive British Neural TTS via Gemini 2.5 Flash TTS
+      async fetchNeuralBritishAudio(text, profile = {}) {
+        const cacheKey = `${profile.geminiVoice || 'Charon'}|${profile.actingPrompt || ''}|${text}`;
+        if (this.audioCache.has(cacheKey)) {
+          return this.audioCache.get(cacheKey);
+        }
+
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+        const direction = profile.actingPrompt || 'Speak in an authentic, natural 19th-century British London accent with realistic human emotion and pacing';
+        const payload = {
+          contents: [{
+            parts: [{ text: `${direction}: "${text}"` }]
+          }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: profile.geminiVoice || "Charon" }
+              }
+            }
+          },
+          model: "gemini-2.5-flash-preview-tts"
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Neural TTS unavailable');
+
+        const result = await response.json();
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || '';
+        if (!audioData || !mimeType.startsWith('audio/')) throw new Error('No audio payload');
+
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const binary = atob(audioData);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+        const pcm16 = new Int16Array(bytes.buffer);
+        const wavBlob = this.pcmToWav(pcm16, sampleRate);
+        const audioUrl = URL.createObjectURL(wavBlob);
+        this.audioCache.set(cacheKey, audioUrl);
+        return audioUrl;
+      }
+
+      // Natural human-cadence fallback using Browser British English Voices
+      speakWithBritishBrowserVoice(text, profile = {}, reqId) {
+        if (!this.supported || reqId !== this.speechRequestId) return;
+        const eq = document.getElementById('voice-speaking-indicator');
+
+        // Add subtle natural breath pauses on dashes/ellipses without altering on-screen text
+        const naturalText = text
+          .replace(/—/g, ', ')
+          .replace(/\.\.\./g, '. ')
+          .replace(/!/g, '.');
+
+        const utter = new SpeechSynthesisUtterance(naturalText);
+        utter.lang = 'en-GB';
+        const selectedVoice = this.pickBestBritishVoice(profile);
+        if (selectedVoice) utter.voice = selectedVoice;
+
+        // Keep pitch & rate very close to 1.0 (0.93–1.05) so neural voices never sound robotic or distorted
+        const rawPitch = profile.pitch !== undefined ? profile.pitch : 0.98;
+        const rawRate = profile.rate !== undefined ? profile.rate : 0.96;
+        utter.pitch = Math.max(0.90, Math.min(1.08, rawPitch));
+        utter.rate = Math.max(0.90, Math.min(1.04, rawRate));
+        utter.volume = 0.96;
+
+        utter.onstart = () => {
+          if (reqId === this.speechRequestId && eq) eq.classList.remove('hidden');
+        };
+        utter.onend = () => {
+          if (eq) eq.classList.add('hidden');
+        };
+        utter.onerror = () => {
+          if (eq) eq.classList.add('hidden');
+        };
+
+        this.currentUtterance = utter;
+        window.speechSynthesis.speak(utter);
+      }
+
+      async speak(text, profile = {}) {
+        this.stop();
+        if (!this.enabled || !text) return;
+
+        const reqId = ++this.speechRequestId;
+        const eq = document.getElementById('voice-speaking-indicator');
+
+        try {
+          const audioUrl = await this.fetchNeuralBritishAudio(text, profile);
+          if (reqId !== this.speechRequestId || !this.enabled) return;
+
+          const audioEl = new Audio(audioUrl);
+          this.currentAudio = audioEl;
+          audioEl.onplay = () => {
+            if (reqId === this.speechRequestId && eq) eq.classList.remove('hidden');
+          };
+          audioEl.onended = () => {
+            if (eq) eq.classList.add('hidden');
+          };
+          audioEl.onerror = () => {
+            if (eq) eq.classList.add('hidden');
+            this.speakWithBritishBrowserVoice(text, profile, reqId);
+          };
+          await audioEl.play();
+        } catch (err) {
+          // Seamless fallback to Natural British en-GB Web Speech voice
+          this.speakWithBritishBrowserVoice(text, profile, reqId);
+        }
+      }
+    }
+
+    /**
+     * Web Audio API Rainfall & Sherlock Holmes Theme Score Engine
+     */
+    class RetroAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = false;
+        this.mood = 'investigation'; // 'investigation' | 'suspense' | 'cutscene'
+        this.stepIdx = 0;
+        this.themeTimer = null;
+        this.rainGain = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.setupRainAmbience();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setupRainAmbience() {
+        if (!this.ctx || this.rainGain) return;
+        const bufferSize = this.ctx.sampleRate * 2;
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + white * 0.099046;
+          b1 = 0.96300 * b1 + white * 0.2965164;
+          b2 = 0.57000 * b2 + white * 1.0526913;
+          output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12;
+        }
+
+        const rainSource = this.ctx.createBufferSource();
+        rainSource.buffer = noiseBuffer;
+        rainSource.loop = true;
+
+        const bandpass = this.ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.value = 1150;
+        bandpass.Q.value = 0.65;
+
+        this.rainGain = this.ctx.createGain();
+        this.rainGain.gain.value = 0;
+
+        rainSource.connect(bandpass);
+        bandpass.connect(this.rainGain);
+        this.rainGain.connect(this.ctx.destination);
+        rainSource.start(0);
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.init();
+          if (this.rainGain) {
+            this.rainGain.gain.setTargetAtTime(0.085, this.ctx.currentTime, 0.3);
+          }
+          this.startSherlockTheme();
+          this.playSfx('confirm');
+        } else {
+          if (this.rainGain && this.ctx) {
+            this.rainGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.2);
+          }
+          this.stopSherlockTheme();
+        }
+        return this.enabled;
+      }
+
+      setMood(newMood) {
+        this.mood = newMood;
+        this.stepIdx = 0;
+      }
+
+      startSherlockTheme() {
+        if (this.themeTimer) return;
+        // Intense Driving Sherlock Holmes D-Harmonic Minor Theme (Strings + Timpani Pulse)
+        const patterns = {
+          investigation: {
+            tempo: 230,
+            lead: [
+              293.66, 440.00, 349.23, 440.00, 466.16, 440.00, 349.23, 329.63,
+              293.66, 349.23, 261.63, 293.66, 329.63, 277.18, 220.00, 277.18
+            ],
+            bass: [
+              146.83, 146.83, 220.00, 146.83, 116.54, 116.54, 174.61, 130.81,
+              146.83, 146.83, 130.81, 130.81, 110.00, 110.00, 103.83, 110.00
+            ]
+          },
+          suspense: {
+            tempo: 195,
+            lead: [
+              293.66, 311.13, 293.66, 440.00, 415.30, 440.00, 466.16, 415.30,
+              349.23, 329.63, 311.13, 293.66, 277.18, 329.63, 293.66, 220.00
+            ],
+            bass: [
+              73.42, 146.83, 77.78, 155.56, 69.30, 138.59, 73.42, 146.83,
+              58.27, 116.54, 55.00, 110.00, 51.91, 103.83, 73.42, 73.42
+            ]
+          },
+          cutscene: {
+            tempo: 185,
+            lead: [
+              587.33, 554.37, 466.16, 440.00, 415.30, 440.00, 349.23, 329.63,
+              293.66, 311.13, 277.18, 293.66, 440.00, 466.16, 554.37, 587.33
+            ],
+            bass: [
+              73.42, 73.42, 146.83, 73.42, 69.30, 69.30, 138.59, 69.30,
+              73.42, 73.42, 146.83, 55.00, 51.91, 51.91, 103.83, 73.42
+            ]
+          }
+        };
+
+        const tick = () => {
+          if (!this.enabled || !this.ctx) {
+            this.themeTimer = null;
+            return;
+          }
+          const score = patterns[this.mood] || patterns.investigation;
+          const idx = this.stepIdx % score.lead.length;
+          const leadFreq = score.lead[idx];
+          const bassFreq = score.bass[idx];
+
+          if (leadFreq > 0) this.playNote(leadFreq, 0.28, 'sawtooth', 0.032, 1350);
+          if (bassFreq > 0) this.playNote(bassFreq, 0.22, 'triangle', 0.052, 520);
+          // Heartbeat / Timpani thud on strong beats
+          if (idx % 4 === 0) {
+            this.playNote(58, 0.16, 'sine', 0.065, 220);
+          }
+          this.stepIdx++;
+          this.themeTimer = setTimeout(tick, score.tempo);
+        };
+        tick();
+      }
+
+      stopSherlockTheme() {
+        if (this.themeTimer) {
+          clearTimeout(this.themeTimer);
+          this.themeTimer = null;
+        }
+      }
+
+      playNote(freq, duration, type = 'triangle', gainVal = 0.03, cutoff = 1200) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(cutoff, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playSfx(kind) {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        if (kind === 'step') {
+          this.playNote(95 + Math.random() * 25, 0.045, 'triangle', 0.015, 500);
+        } else if (kind === 'blip') {
+          this.playNote(520 + Math.random() * 90, 0.035, 'square', 0.014, 1400);
+        } else if (kind === 'confirm') {
+          this.playNote(440, 0.08, 'triangle', 0.035);
+          setTimeout(() => this.playNote(587.33, 0.14, 'triangle', 0.035), 75);
+        } else if (kind === 'clue') {
+          const notes = [440, 523.25, 659.25, 880];
+          notes.forEach((n, i) => {
+            setTimeout(() => this.playNote(n, 0.22, 'triangle', 0.045), i * 95);
+          });
+        } else if (kind === 'unlock') {
+          const notes = [293.66, 349.23, 440, 587.33];
+          notes.forEach((n, i) => {
+            setTimeout(() => this.playNote(n, 0.25, 'sawtooth', 0.035, 1100), i * 110);
+          });
+        } else if (kind === 'shock' || kind === 'thunder') {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.65);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.72);
+        }
+      }
+    }
+
+    const audio = new RetroAudioEngine();
+    const voiceEngine = new VoiceDialogueEngine();
+
+    /**
+     * =========================================================================
+     * 2. ANIMATED TITLE SCREEN BACKGROUND (Foggy London Skyline & Rain)
+     * =========================================================================
+     */
+    const titleCanvas = document.getElementById('title-bg-canvas');
+    const titleCtx = titleCanvas.getContext('2d');
+    let titleRainDrops = [];
+    let titleFogClouds = [];
+
+    function resizeTitleCanvas() {
+      if (!titleCanvas) return;
+      titleCanvas.width = window.innerWidth;
+      titleCanvas.height = window.innerHeight;
+      titleRainDrops = Array.from({ length: 110 }, () => ({
+        x: Math.random() * titleCanvas.width,
+        y: Math.random() * titleCanvas.height,
+        len: 10 + Math.random() * 14,
+        speed: 4 + Math.random() * 4
+      }));
+      titleFogClouds = Array.from({ length: 8 }, () => ({
+        x: Math.random() * titleCanvas.width,
+        y: titleCanvas.height * (0.45 + Math.random() * 0.5),
+        r: 140 + Math.random() * 180,
+        vx: 0.3 + Math.random() * 0.4
+      }));
+    }
+
+    function drawTitleBackground() {
+      if (document.getElementById('home-screen').classList.contains('hidden')) return;
+      const w = titleCanvas.width;
+      const h = titleCanvas.height;
+
+      // Night sky gradient
+      const sky = titleCtx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#07090f');
+      sky.addColorStop(0.6, '#111827');
+      sky.addColorStop(1, '#1e293b');
+      titleCtx.fillStyle = sky;
+      titleCtx.fillRect(0, 0, w, h);
+
+      // Moon glow
+      const moonX = w * 0.8;
+      const moonY = h * 0.2;
+      const moonGlow = titleCtx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 120);
+      moonGlow.addColorStop(0, 'rgba(254, 243, 199, 0.9)');
+      moonGlow.addColorStop(0.25, 'rgba(253, 224, 71, 0.25)');
+      moonGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      titleCtx.fillStyle = moonGlow;
+      titleCtx.beginPath();
+      titleCtx.arc(moonX, moonY, 120, 0, Math.PI * 2);
+      titleCtx.fill();
+
+      // Victorian London Silhouette & Big Ben
+      const baseH = h * 0.78;
+      titleCtx.fillStyle = '#090d16';
+      for (let bx = 0; bx < w; bx += 75) {
+        const bh = 70 + ((bx * 17) % 110);
+        titleCtx.fillRect(bx, baseH - bh, 72, h - (baseH - bh));
+        // Warm lit windows
+        titleCtx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+        if ((bx / 75) % 2 === 0) {
+          titleCtx.fillRect(bx + 18, baseH - bh + 22, 10, 14);
+          titleCtx.fillRect(bx + 42, baseH - bh + 46, 10, 14);
+        }
+        titleCtx.fillStyle = '#090d16';
+      }
+
+      // Big Ben Clock Tower Silhouette
+      const benX = w * 0.16;
+      titleCtx.fillRect(benX - 24, baseH - 220, 48, 220);
+      titleCtx.beginPath();
+      titleCtx.moveTo(benX - 28, baseH - 220);
+      titleCtx.lineTo(benX, baseH - 275);
+      titleCtx.lineTo(benX + 28, baseH - 220);
+      titleCtx.fill();
+      // Glowing Clock Face
+      titleCtx.fillStyle = '#fbbf24';
+      titleCtx.beginPath();
+      titleCtx.arc(benX, baseH - 185, 14, 0, Math.PI * 2);
+      titleCtx.fill();
+
+      // Drifting Fog
+      titleFogClouds.forEach(f => {
+        f.x += f.vx;
+        if (f.x - f.r > w) f.x = -f.r;
+        const grad = titleCtx.createRadialGradient(f.x, f.y, 10, f.x, f.y, f.r);
+        grad.addColorStop(0, 'rgba(148, 163, 184, 0.16)');
+        grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+        titleCtx.fillStyle = grad;
+        titleCtx.beginPath();
+        titleCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        titleCtx.fill();
+      });
+
+      // Pixel Rain
+      titleCtx.strokeStyle = 'rgba(186, 210, 245, 0.28)';
+      titleCtx.lineWidth = 1.5;
+      titleCtx.beginPath();
+      titleRainDrops.forEach(d => {
+        titleCtx.moveTo(d.x, d.y);
+        titleCtx.lineTo(d.x - 2, d.y + d.len);
+        d.y += d.speed;
+        d.x -= 1.2;
+        if (d.y > h) {
+          d.y = -15;
+          d.x = Math.random() * w;
+        }
+      });
+      titleCtx.stroke();
+
+      requestAnimationFrame(drawTitleBackground);
+    }
+
+    /**
+     * =========================================================================
+     * 3. GAME DATA: EXPANDED LONDON ARCHITECTURE, GAS LAMPS, CLUES & 13 NPCs
+     * =========================================================================
+     * Tile Legend:
+     * 0  = Cobblestone Street (Walkable)
+     * 1  = Victorian Brick Building Wall (Solid)
+     * 2  = Pitched Slate Roof & Chimneys (Solid)
+     * 3  = River Thames Water (Solid)
+     * 4  = Wooden Dock / Pier Planks (Walkable)
+     * 5  = Wrought-Iron Fence (Solid)
+     * 6  = Victorian Gas Street Lamp (Solid, emits warm flickering light cone)
+     * 7  = Wooden Crates / Barrels (Solid)
+     * 8  = Locked Warehouse Iron Gate (Unlocks when 5 clues found!)
+     * 9  = Bloomsbury Park Grass (Walkable)
+     * 10 = Stone Masonry Civic Building Wall (Solid, e.g., Scotland Yard / Clocktower)
+     * 11 = Ornate Shopfront Window & Awning Facade (Solid)
+     * 12 = Parked Hansom Carriage Prop (Solid)
+     */
+    const MAP_COLS = 44;
+    const MAP_ROWS = 32;
+    const TILE_SIZE = 48;
+
+    // Build expanded Victorian London world grid
+    const worldMap = [];
+    for (let r = 0; r < MAP_ROWS; r++) {
+      const row = [];
+      for (let c = 0; c < MAP_COLS; c++) {
+        if (r === 0 || c === 0 || c === MAP_COLS - 1) {
+          row.push(1);
+        } else if (r >= MAP_ROWS - 3 && c < 30) {
+          // River Thames along South-West & South-Center
+          row.push(3);
+        } else if (r === MAP_ROWS - 4 && c < 30) {
+          // Thames Embankment Wooden Pier
+          row.push(4);
+        } else {
+          row.push(0);
+        }
+      }
+      worldMap.push(row);
+    }
+
+    // Helper to stamp multi-story Victorian buildings onto the map
+    function placeBuilding(startCol, startRow, width, height, doorCol, style = 'brick', hasShopfront = false) {
+      const wallTile = style === 'stone' ? 10 : 1;
+      for (let r = startRow; r < startRow + height; r++) {
+        for (let c = startCol; c < startCol + width; c++) {
+          if (r === startRow) {
+            worldMap[r][c] = 2; // Pitched slate roof
+          } else if (hasShopfront && r === startRow + height - 1) {
+            worldMap[r][c] = 11; // Ornate shopfront ground floor
+          } else {
+            worldMap[r][c] = wallTile;
+          }
+        }
+      }
+      if (doorCol !== undefined) {
+        worldMap[startRow + height - 1][doorCol] = 0;
+      }
+    }
+
+    // --- NORTH DISTRICT ---
+    // 1. 221B Baker Street (North-West Townhouse)
+    placeBuilding(3, 2, 6, 4, 5, 'brick', false);
+    // 2. Royal Telegraph Office (North-West-Center)
+    placeBuilding(11, 2, 5, 4, 13, 'stone', true);
+    // 3. Bloomsbury Rare Books (North-Center)
+    placeBuilding(18, 2, 6, 4, 21, 'brick', true);
+    // 4. Scotland Yard Headquarters (North-East-Center)
+    placeBuilding(27, 2, 7, 4, 30, 'stone', false);
+    // 5. St. Paul's Clocktower & Chapel (Far North-East)
+    placeBuilding(36, 2, 5, 5, 38, 'stone', false);
+
+    // --- CENTRAL DISTRICT ---
+    // 6. The Dusty Lantern Pub (West-Center)
+    placeBuilding(3, 10, 6, 4, 6, 'brick', true);
+
+    // 7. Bloomsbury Square Park (Central Wrought-Iron Fenced Garden)
+    for (let r = 10; r <= 15; r++) {
+      for (let c = 13; c <= 20; c++) {
+        if (r === 10 || r === 15 || c === 13 || c === 20) {
+          worldMap[r][c] = 5; // Wrought-iron fence
+        } else {
+          worldMap[r][c] = 9; // Lush park grass
+        }
+      }
+    }
+    // North & South Park Gates
+    worldMap[10][16] = 9;
+    worldMap[10][17] = 9;
+    worldMap[15][16] = 9;
+    worldMap[15][17] = 9;
+
+    // 8. Diogenes Club (East-Center Gentleman's Club)
+    placeBuilding(24, 10, 6, 4, 26, 'stone', false);
+    // 9. Whitechapel Tailor & Pawnshop (Far East-Center)
+    placeBuilding(33, 10, 7, 4, 36, 'brick', true);
+
+    // --- SOUTH DISTRICT ---
+    // 10. Royal Apothecary & Chemist (South-West)
+    placeBuilding(3, 18, 6, 4, 5, 'brick', true);
+    // 11. Embankment Shipping Office (South-Center)
+    placeBuilding(14, 19, 8, 4, 17, 'stone', false);
+
+    // 12. Old Thames Warehouse (South-East Finale Compound)
+    for (let r = 21; r <= 27; r++) {
+      for (let c = 32; c <= 41; c++) {
+        if (r === 21 || r === 27 || c === 32 || c === 41) {
+          worldMap[r][c] = 1;
+        }
+      }
+    }
+    // Warehouse Roof & Locked Iron Gate (Cols 36-37, Row 21)
+    for (let c = 32; c <= 41; c++) worldMap[20][c] = 2;
+    worldMap[21][36] = 8;
+    worldMap[21][37] = 8;
+
+    // Wooden Crates, Barrels & Parked Hansom Carriages
+    worldMap[22][33] = 7;
+    worldMap[22][34] = 7;
+    worldMap[26][40] = 7;
+    worldMap[15][10] = 7;
+    worldMap[16][10] = 7;
+    worldMap[8][33] = 12;  // Parked Hansom Cab outside Scotland Yard
+    worldMap[16][38] = 12; // Parked Hansom Cab in Whitechapel
+
+    // Victorian Gas Street Lamps along main avenues & intersections
+    const gasLamps = [
+      [2, 7], [9, 7], [17, 7], [25, 7], [34, 7], [41, 7],
+      [2, 15], [11, 10], [22, 10], [11, 16], [22, 16], [31, 15], [41, 15],
+      [2, 24], [11, 24], [25, 24], [31, 21], [41, 20]
+    ];
+    gasLamps.forEach(([c, r]) => {
+      if (worldMap[r] && worldMap[r][c] === 0) {
+        worldMap[r][c] = 6;
+      }
+    });
+
+    // Building Signboards & Chimney Smoke Emitters
+    const buildingSigns = [
+      { col: 5.5, row: 5.2, text: '221B BAKER ST.' },
+      { col: 13.5, row: 5.2, text: 'TELEGRAPH OFFICE' },
+      { col: 21, row: 5.2, text: 'BLOOMSBURY BOOKS' },
+      { col: 30.5, row: 5.2, text: 'SCOTLAND YARD' },
+      { col: 38.5, row: 6.2, text: "ST. PAUL'S CLOCK" },
+      { col: 6, row: 13.2, text: 'DUSTY LANTERN PUB' },
+      { col: 27, row: 13.2, text: 'DIOGENES CLUB' },
+      { col: 36.5, row: 13.2, text: 'WHITECHAPEL' },
+      { col: 6, row: 21.2, text: 'APOTHECARY' },
+      { col: 37, row: 20.3, text: 'THAMES WAREHOUSE' }
+    ];
+
+    const chimneys = [
+      { x: 4 * TILE_SIZE, y: 2 * TILE_SIZE },
+      { x: 19 * TILE_SIZE, y: 2 * TILE_SIZE },
+      { x: 37 * TILE_SIZE, y: 2 * TILE_SIZE },
+      { x: 5 * TILE_SIZE, y: 10 * TILE_SIZE },
+      { x: 26 * TILE_SIZE, y: 10 * TILE_SIZE },
+      { x: 35 * TILE_SIZE, y: 10 * TILE_SIZE },
+      { x: 4 * TILE_SIZE, y: 18 * TILE_SIZE }
+    ];
+    const smokeParticles = [];
+
+    // Clues Definitions (9 Clues across 3 Story Acts: 3 Clues per Act)
+    const CLUES_DB = {
+      // --- ACT I CLUES ---
+      magnifying_glass: {
+        id: 'magnifying_glass',
+        act: 1,
+        title: 'Scratched Brass Lens',
+        source: 'Mrs. Hudson (221B Baker St.)',
+        icon: '🔍',
+        description: 'Dropped outside 221B at midnight. Traces of red sealing wax and carriage grease cling to the rim.'
+      },
+      tobacco_ash: {
+        id: 'tobacco_ash',
+        act: 1,
+        title: 'Turkish Shag Tobacco Ash',
+        source: 'Barkeep Barnaby (Dusty Lantern)',
+        icon: '🍂',
+        description: 'Sherlock’s signature tobacco—left on the bar before he hurried toward Bloomsbury Square.'
+      },
+      cipher_page: {
+        id: 'cipher_page',
+        act: 1,
+        title: 'Torn Railway Cipher',
+        source: 'Bookseller Higgins (Bloomsbury)',
+        icon: '📜',
+        description: 'A torn cryptography page pointing to a midnight rendezvous inside Bloomsbury Square!'
+      },
+
+      // --- ACT II CLUES ---
+      telegraph_tape: {
+        id: 'telegraph_tape',
+        act: 2,
+        title: 'Intercepted Moriarty Wire',
+        source: 'Irene Adler (Telegraph Office)',
+        icon: '📟',
+        description: 'A coded telegram signed "M": "Move the prisoner to St. Paul’s Clocktower before dawn."'
+      },
+      apothecary_vial: {
+        id: 'apothecary_vial',
+        act: 2,
+        title: 'Chloroform & Chalk Residue',
+        source: 'Dr. Verner (Royal Apothecary)',
+        icon: '⚗️',
+        description: 'Chemical residue matching the mortar dust of St. Paul’s Clocktower in Northeast London.'
+      },
+      scotland_yard_dossier: {
+        id: 'scotland_yard_dossier',
+        act: 2,
+        title: 'Clocktower Blueprints',
+        source: 'Inspector Lestrade (Scotland Yard)',
+        icon: '🗺️',
+        description: 'Lestrade’s patrol confirmed Moriarty’s henchmen barricaded St. Paul’s Clocktower!'
+      },
+
+      // --- ACT III CLUES ---
+      cab_receipt: {
+        id: 'cab_receipt',
+        act: 3,
+        title: 'Hansom Cab Fare Ticket',
+        source: 'Cabby Arthur (Whitechapel)',
+        icon: '🛞',
+        description: 'Stamped at 2:10 AM for a rush fare from St. Paul’s straight to the Old Thames Warehouse.'
+      },
+      diogenes_ledger: {
+        id: 'diogenes_ledger',
+        act: 3,
+        title: 'Admiralty Shipping Ledger',
+        source: 'Mycroft Holmes (Diogenes Club)',
+        icon: '📕',
+        description: 'Mycroft deduced Moriarty’s schooner is moored right behind the Old Thames Warehouse gate.'
+      },
+      thames_mud: {
+        id: 'thames_mud',
+        act: 3,
+        title: 'River Tar & Oxford Bootprint',
+        source: 'Street Sweeper Pip (Thames Pier)',
+        icon: '👣',
+        description: 'Fresh bootprints leading straight into the locked Old Thames Warehouse in the southeast!'
+      }
+    };
+
+    // 13 London NPCs + Decoy Trigger + Moriarty + Sherlock Holmes
+    const npcs = [
+      // --- ACT I WITNESSES ---
+      {
+        id: 'hudson',
+        name: 'Mrs. Hudson',
+        role: '221B Landlady',
+        x: 5 * TILE_SIZE + 24,
+        y: 6.7 * TILE_SIZE,
+        coatColor: '#6d28d9',
+        vestColor: '#ddd6fe',
+        hatColor: '#f8fafc',
+        hatStyle: 'bonnet',
+        gender: 'female',
+        voiceProfile: {
+          gender: 'female',
+          dialect: 'warm-london',
+          pitch: 1.03,
+          rate: 0.95,
+          geminiVoice: 'Sulafat',
+          actingPrompt: 'Speak with a warm, worried, motherly 19th-century British London landlady accent, natural human breath and emotion'
+        },
+        clueId: 'magnifying_glass',
+        clueAct: 1,
+        talked: false,
+        lines: [
+          "Oh, thank heavens you're here, Detective Watson! Mr. Holmes rushed out into the storm just after midnight.",
+          "He was muttering about Professor Moriarty's cipher and dropped his brass magnifying lens on the front steps!",
+          "Take it, Watson—and check the Dusty Lantern Pub and Bloomsbury Books right away!"
+        ]
+      },
+      {
+        id: 'barnaby',
+        name: 'Barkeep Barnaby',
+        role: 'Dusty Lantern Pub',
+        x: 6 * TILE_SIZE + 24,
+        y: 14.7 * TILE_SIZE,
+        coatColor: '#92400e',
+        vestColor: '#fde68a',
+        hatColor: '#451a03',
+        hatStyle: 'bowler',
+        mustache: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'cockney',
+          pitch: 0.93,
+          rate: 0.97,
+          geminiVoice: 'Algenib',
+          actingPrompt: 'Speak in a friendly, gruff working-class East London Cockney pub landlord accent, conversational and natural'
+        },
+        clueId: 'tobacco_ash',
+        clueAct: 1,
+        talked: false,
+        lines: [
+          "Evening, Detective Watson! Looking for your tall friend in the deerstalker, are ye?",
+          "A hooded gent matching his stride ducked in here an hour ago and left Turkish shag tobacco ash on my counter.",
+          "He asked for the quickest alley toward Bloomsbury Square!"
+        ]
+      },
+      {
+        id: 'higgins',
+        name: 'Bookseller Higgins',
+        role: 'Bloomsbury Scholar',
+        x: 21 * TILE_SIZE + 24,
+        y: 6.7 * TILE_SIZE,
+        coatColor: '#065f46',
+        vestColor: '#a7f3d0',
+        hatColor: '#022c22',
+        hatStyle: 'tophat',
+        mustache: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'posh',
+          pitch: 1.02,
+          rate: 0.98,
+          geminiVoice: 'Rasalgethi',
+          actingPrompt: 'Speak in an educated, slightly breathless Victorian Oxford English scholar accent, realistic and urgent'
+        },
+        clueId: 'cipher_page',
+        clueAct: 1,
+        talked: false,
+        lines: [
+          "Ah, Watson! Sherlock woke me demanding my rarest treatise on Victorian ciphers.",
+          "He tore out a decoded page reading: 'Rendezvous inside Bloomsbury Square Gazebo at 1 AM'!",
+          "Hurry into Bloomsbury Square just south of here—you might catch him!"
+        ]
+      },
+
+      // --- ACT II WITNESSES ---
+      {
+        id: 'irene',
+        name: 'Irene Adler',
+        role: 'Opera Soprano',
+        x: 13 * TILE_SIZE + 24,
+        y: 6.7 * TILE_SIZE,
+        coatColor: '#9f1239',
+        vestColor: '#fecdd3',
+        hatColor: '#4c0519',
+        hatStyle: 'bonnet',
+        gender: 'female',
+        voiceProfile: {
+          gender: 'female',
+          dialect: 'posh',
+          pitch: 0.99,
+          rate: 0.94,
+          geminiVoice: 'Despina',
+          actingPrompt: 'Speak in a poised, intelligent, sophisticated British Received Pronunciation accent with calm poise'
+        },
+        roam: {
+          waypoints: [
+            { x: 13 * TILE_SIZE + 24, y: 6.7 * TILE_SIZE },
+            { x: 17 * TILE_SIZE + 24, y: 6.7 * TILE_SIZE },
+            { x: 17 * TILE_SIZE + 24, y: 8.5 * TILE_SIZE },
+            { x: 13 * TILE_SIZE + 24, y: 8.5 * TILE_SIZE }
+          ],
+          speed: 52
+        },
+        clueId: 'telegraph_tape',
+        clueAct: 2,
+        talked: false,
+        lines: [
+          "That decoy in Bloomsbury Square was classic Moriarty, Detective Watson. But I intercepted one of his telegraph wires.",
+          "It reads: 'Move the prisoner to St. Paul's Clocktower in the northeast before dawn.'",
+          "Take this telegraph ribbon—it's your first lead in Act II!"
+        ]
+      },
+      {
+        id: 'verner',
+        name: 'Dr. Verner',
+        role: 'Royal Apothecary',
+        x: 5 * TILE_SIZE + 24,
+        y: 22.7 * TILE_SIZE,
+        coatColor: '#115e59',
+        vestColor: '#ccfbf1',
+        hatColor: '#134e4a',
+        hatStyle: 'bowler',
+        mustache: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'posh',
+          pitch: 0.96,
+          rate: 0.95,
+          geminiVoice: 'Iapetus',
+          actingPrompt: 'Speak in a refined, precise Victorian London physician accent with genuine concern'
+        },
+        clueId: 'apothecary_vial',
+        clueAct: 2,
+        talked: false,
+        lines: [
+          "Colleague Watson! A suspicious ruffian purchased chloroform here an hour ago, leaving white belfry chalk on my floor.",
+          "Only St. Paul's Clocktower uses that exact limestone mortar! Take this sample vial as proof."
+        ]
+      },
+      {
+        id: 'lestrade',
+        name: 'Inspector Lestrade',
+        role: 'Scotland Yard',
+        x: 30 * TILE_SIZE + 24,
+        y: 6.7 * TILE_SIZE,
+        coatColor: '#1e3a8a',
+        vestColor: '#93c5fd',
+        hatColor: '#172554',
+        hatStyle: 'bowler',
+        mustache: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'london',
+          pitch: 0.92,
+          rate: 0.96,
+          geminiVoice: 'Orus',
+          actingPrompt: 'Speak in a brisk, authoritative Scotland Yard British police inspector accent, determined and realistic'
+        },
+        clueId: 'scotland_yard_dossier',
+        clueAct: 2,
+        talked: false,
+        lines: [
+          "Watson! Scotland Yard just surrounded the perimeter of St. Paul's Clocktower east of here.",
+          "Witnesses saw a tall silhouette matching Sherlock Holmes forced inside the clocktower doorway!",
+          "Take these clocktower blueprints and investigate the entrance to St. Paul's immediately!"
+        ]
+      },
+
+      // --- ACT III WITNESSES ---
+      {
+        id: 'mycroft',
+        name: 'Mycroft Holmes',
+        role: 'Diogenes Club',
+        x: 26 * TILE_SIZE + 24,
+        y: 14.7 * TILE_SIZE,
+        coatColor: '#312e81',
+        vestColor: '#e0e7ff',
+        hatColor: '#1e1b4b',
+        hatStyle: 'tophat',
+        cane: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'posh',
+          pitch: 0.91,
+          rate: 0.92,
+          geminiVoice: 'Gacrux',
+          actingPrompt: 'Speak in a deep, aristocratic, unhurried British Received Pronunciation accent like a senior Whitehall statesman'
+        },
+        clueId: 'diogenes_ledger',
+        clueAct: 3,
+        talked: false,
+        lines: [
+          "Moriarty's clocktower ambush failed to deter you, Watson. Impressive.",
+          "According to classified Admiralty shipping ledgers, Moriarty's escape schooner awaits behind the Old Thames Warehouse in the southeast.",
+          "Take this ledger—you are closing in on my brother's true location."
+        ]
+      },
+      {
+        id: 'cabby',
+        name: 'Cabby Arthur',
+        role: 'Hansom Driver',
+        x: 36 * TILE_SIZE + 24,
+        y: 14.7 * TILE_SIZE,
+        coatColor: '#3f3f46',
+        vestColor: '#d4d4d8',
+        hatColor: '#18181b',
+        hatStyle: 'tophat',
+        mustache: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'cockney',
+          pitch: 0.95,
+          rate: 0.98,
+          geminiVoice: 'Umbriel',
+          actingPrompt: 'Speak in a lively, authentic 19th-century London Cockney cab driver accent, natural and helpful'
+        },
+        clueId: 'cab_receipt',
+        clueAct: 3,
+        talked: false,
+        lines: [
+          "Aye, Detective! Two men in dark cloaks hustled a bound prisoner into a black carriage near St. Paul's.",
+          "They ordered me to drive full gallop to the Old Thames Warehouse gate in the southeast!",
+          "Here's the stamped fare ticket they dropped!"
+        ]
+      },
+      {
+        id: 'pip',
+        name: 'Street Sweeper Pip',
+        role: 'Thames Pier Lookout',
+        x: 14 * TILE_SIZE + 24,
+        y: 27.4 * TILE_SIZE,
+        coatColor: '#57534e',
+        vestColor: '#d6d3d1',
+        hatColor: '#292524',
+        hatStyle: 'cap',
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'cockney',
+          pitch: 1.04,
+          rate: 0.99,
+          geminiVoice: 'Puck',
+          actingPrompt: 'Speak in a bright, eager East End London Cockney street-lad accent, natural and expressive'
+        },
+        roam: {
+          waypoints: [
+            { x: 9 * TILE_SIZE + 24, y: 27.4 * TILE_SIZE },
+            { x: 24 * TILE_SIZE + 24, y: 27.4 * TILE_SIZE }
+          ],
+          speed: 55
+        },
+        clueId: 'thames_mud',
+        clueAct: 3,
+        talked: false,
+        lines: [
+          "Cor blimey, Detective Watson! I just swept the embankment and found size-10 Oxford bootprints in river tar!",
+          "They lead straight through the iron gate of the Old Thames Warehouse in the southeast!"
+        ]
+      },
+
+      // --- AMBIENT ROAMING LONDON CITIZENS ---
+      {
+        id: 'bobby',
+        name: 'Constable Miller',
+        role: 'Night Watch Bobby',
+        x: 11 * TILE_SIZE + 24,
+        y: 12 * TILE_SIZE + 24,
+        coatColor: '#1e40af',
+        vestColor: '#dbeafe',
+        hatColor: '#172554',
+        hatStyle: 'helmet',
+        mustache: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'london',
+          pitch: 0.94,
+          rate: 0.96,
+          geminiVoice: 'Schedar',
+          actingPrompt: 'Speak in a steady, polite British London police constable accent on night patrol'
+        },
+        roam: {
+          waypoints: [
+            { x: 11 * TILE_SIZE + 24, y: 8 * TILE_SIZE + 24 },
+            { x: 11 * TILE_SIZE + 24, y: 17 * TILE_SIZE + 24 },
+            { x: 22 * TILE_SIZE + 24, y: 17 * TILE_SIZE + 24 },
+            { x: 22 * TILE_SIZE + 24, y: 8 * TILE_SIZE + 24 }
+          ],
+          speed: 64
+        },
+        clueId: null,
+        talked: false,
+        lines: [
+          "Evening, Detective Watson! Heavy rain tonight across London—keep your lantern close.",
+          "Check your Case Notebook [C] to see which witnesses hold clues for the current chapter!"
+        ]
+      },
+      {
+        id: 'newsboy',
+        name: 'Tommy the Newsboy',
+        role: 'Evening Chronicle',
+        x: 23 * TILE_SIZE + 24,
+        y: 7.5 * TILE_SIZE + 24,
+        coatColor: '#78350f',
+        vestColor: '#fef3c7',
+        hatColor: '#451a03',
+        hatStyle: 'cap',
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'cockney',
+          pitch: 1.06,
+          rate: 1.02,
+          geminiVoice: 'Fenrir',
+          actingPrompt: 'Speak in an energetic, natural young British Cockney newspaper seller accent'
+        },
+        roam: {
+          waypoints: [
+            { x: 23 * TILE_SIZE + 24, y: 7.5 * TILE_SIZE + 24 },
+            { x: 33 * TILE_SIZE + 24, y: 7.5 * TILE_SIZE + 24 },
+            { x: 33 * TILE_SIZE + 24, y: 16 * TILE_SIZE + 24 },
+            { x: 23 * TILE_SIZE + 24, y: 16 * TILE_SIZE + 24 }
+          ],
+          speed: 78
+        },
+        clueId: null,
+        talked: false,
+        lines: [
+          "Extra! Extra! Consulting Detective Sherlock Holmes missing in the London storm!",
+          "Folks with a red [!] above their heads have vital clues for your active chapter, Detective!"
+        ]
+      },
+      {
+        id: 'gentleman',
+        name: 'Lord Blackwood',
+        role: 'Evening Stroller',
+        x: 15 * TILE_SIZE + 24,
+        y: 12 * TILE_SIZE + 24,
+        coatColor: '#374151',
+        vestColor: '#f3f4f6',
+        hatColor: '#111827',
+        hatStyle: 'tophat',
+        cane: true,
+        mustache: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'posh',
+          pitch: 0.95,
+          rate: 0.94,
+          geminiVoice: 'Sadaltager',
+          actingPrompt: 'Speak in a distinguished, cultured British aristocratic gentleman accent'
+        },
+        roam: {
+          waypoints: [
+            { x: 15 * TILE_SIZE + 24, y: 12 * TILE_SIZE + 24 },
+            { x: 19 * TILE_SIZE + 24, y: 12 * TILE_SIZE + 24 },
+            { x: 19 * TILE_SIZE + 24, y: 14 * TILE_SIZE + 24 },
+            { x: 15 * TILE_SIZE + 24, y: 14 * TILE_SIZE + 24 }
+          ],
+          speed: 45
+        },
+        clueId: null,
+        talked: false,
+        lines: [
+          "That Inverness cape and deerstalker suit you remarkably well, Detective Watson!",
+          "Be on your guard—Professor Moriarty's shadow looms over every corner of London tonight."
+        ]
+      },
+
+      // --- ACT I DECOY SILHOUETTE (Triggers Moriarty Cutscene 1!) ---
+      {
+        id: 'decoy_act1',
+        name: 'Mysterious Silhouette',
+        role: 'Bloomsbury Gazebo',
+        x: 16.5 * TILE_SIZE + 24,
+        y: 12.5 * TILE_SIZE + 24,
+        coatColor: '#1e293b',
+        vestColor: '#94a3b8',
+        hatColor: '#475569',
+        isSherlock: true,
+        visibleAct: 1,
+        requiresCluesForAct: 1,
+        voiceProfile: { gender: 'male', dialect: 'posh', pitch: 0.95, rate: 0.95, geminiVoice: 'Charon' },
+        clueId: null,
+        talked: false,
+        lines: []
+      },
+
+      // --- ACT II CLOCKTOWER TRAP (Triggers Moriarty Cutscene 2!) ---
+      {
+        id: 'trap_act2',
+        name: 'Clocktower Shadow',
+        role: "St. Paul's Entrance",
+        x: 38 * TILE_SIZE + 24,
+        y: 7.4 * TILE_SIZE,
+        coatColor: '#1e293b',
+        vestColor: '#94a3b8',
+        hatColor: '#475569',
+        isSherlock: true,
+        visibleAct: 2,
+        requiresCluesForAct: 2,
+        voiceProfile: { gender: 'male', dialect: 'posh', pitch: 0.95, rate: 0.95, geminiVoice: 'Charon' },
+        clueId: null,
+        talked: false,
+        lines: []
+      },
+
+      // --- ACT III REAL SHERLOCK HOLMES (FINALE) ---
+      {
+        id: 'sherlock',
+        name: 'Sherlock Holmes',
+        role: 'Consulting Detective',
+        x: 36.5 * TILE_SIZE + 24,
+        y: 24.5 * TILE_SIZE,
+        coatColor: '#1e293b',
+        vestColor: '#cbd5e1',
+        hatColor: '#475569',
+        isSherlock: true,
+        visibleAct: 3,
+        cane: true,
+        voiceProfile: {
+          gender: 'male',
+          dialect: 'posh',
+          pitch: 0.98,
+          rate: 0.99,
+          geminiVoice: 'Charon',
+          actingPrompt: 'Speak in a sharp, articulate, charismatic British Received Pronunciation accent like Sherlock Holmes, relieved and appreciative'
+        },
+        clueId: null,
+        talked: false,
+        lines: [
+          "Watson! My dear fellow—you saw straight through Moriarty's decoys and tracked me down!",
+          "Moriarty's men ambushed me at St. Paul's and brought me here to board their smuggling schooner before dawn.",
+          "With Scotland Yard closing in outside and you by my side, London is safe once more. Brilliant detective work, Watson!"
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. GAME STATE, 3-ACT PROGRESSION & CUTSCENE CONTROLLER
+     * =========================================================================
+     */
+    const gameCanvas = document.getElementById('game-canvas');
+    const ctx = gameCanvas.getContext('2d');
+
+    const ALLIES = [
+      { name: 'Wiggins', coat: '#7c2d12', hat: '#431407' },
+      { name: 'Toby (Hound)', isDog: true, coat: '#92400e', hat: '#78350f' },
+      { name: 'Constable Jones', coat: '#1d4ed8', hat: '#1e3a8a' }
+    ];
+
+    const state = {
+      running: false,
+      paused: false,
+      currentAct: 1, // 1, 2, or 3
+      startTime: 0,
+      elapsedSeconds: 0,
+      cluesFound: [],
+      gateUnlocked: false,
+      allyIndex: 0,
+      player: {
+        x: 5 * TILE_SIZE + 24,
+        y: 8 * TILE_SIZE + 24,
+        speed: 200,
+        dir: 'down',
+        animTime: 0,
+        moving: false,
+        history: []
+      },
+      ally: {
+        x: 4.2 * TILE_SIZE + 24,
+        y: 8 * TILE_SIZE + 24,
+        dir: 'down',
+        moving: false
+      },
+      camera: { x: 0, y: 0 },
+      keys: {},
+      nearbyTarget: null,
+      activeDialogue: null,
+      typewriterTimer: null,
+      confrontCooldowns: {},
+      cutscene: null, // Active cinematic movie sequence state
+      fogClouds: [],
+      rainDrops: []
+    };
+
+    function resizeGameCanvas() {
+      gameCanvas.width = window.innerWidth;
+      gameCanvas.height = window.innerHeight;
+      initWeatherParticles();
+    }
+
+    function initWeatherParticles() {
+      state.rainDrops = Array.from({ length: 90 }, () => ({
+        x: Math.random() * gameCanvas.width,
+        y: Math.random() * gameCanvas.height,
+        len: 8 + Math.random() * 10,
+        speed: 380 + Math.random() * 180
+      }));
+      state.fogClouds = Array.from({ length: 14 }, () => ({
+        x: Math.random() * (MAP_COLS * TILE_SIZE),
+        y: Math.random() * (MAP_ROWS * TILE_SIZE),
+        r: 120 + Math.random() * 140,
+        vx: 14 + Math.random() * 16
+      }));
+    }
+
+    function resetGame() {
+      state.currentAct = 1;
+      state.cluesFound = [];
+      state.gateUnlocked = false;
+      state.startTime = Date.now();
+      state.elapsedSeconds = 0;
+      state.paused = false;
+      state.activeDialogue = null;
+      state.cutscene = null;
+      state.confrontCooldowns = {};
+      document.getElementById('cutscene-overlay').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('hidden');
+      audio.setMood('investigation');
+
+      // Reset map gate tiles back to locked (8)
+      worldMap[21][36] = 8;
+      worldMap[21][37] = 8;
+
+      // Reset NPCs
+      npcs.forEach(n => {
+        n.talked = false;
+        if (n.roam) {
+          n.roam.wpIndex = 0;
+          n.roam.pauseTimer = 0;
+          n.x = n.roam.waypoints[0].x;
+          n.y = n.roam.waypoints[0].y;
+        }
+      });
+
+      // Reset Player & Ally near 221B Baker Street
+      state.player.x = 5 * TILE_SIZE + 24;
+      state.player.y = 8 * TILE_SIZE + 24;
+      state.player.dir = 'down';
+      state.player.history = [];
+      state.ally.x = 4.1 * TILE_SIZE + 24;
+      state.ally.y = 8 * TILE_SIZE + 24;
+
+      updateHud();
+    }
+
+    function getActCluesCount(actNum) {
+      return state.cluesFound.filter(cid => CLUES_DB[cid] && CLUES_DB[cid].act === actNum).length;
+    }
+
+    /**
+     * =========================================================================
+     * 5. COLLISION & DISTRICT DETECTION
+     * =========================================================================
+     */
+    function isTileSolid(col, row) {
+      if (col < 0 || row < 0 || col >= MAP_COLS || row >= MAP_ROWS) return true;
+      const tile = worldMap[row][col];
+      // Walkable tiles: 0 (Cobblestone), 4 (Wood Pier), 9 (Park Grass)
+      return !(tile === 0 || tile === 4 || tile === 9);
+    }
+
+    function canMoveTo(px, py) {
+      const hw = 11;
+      const hh = 10;
+      const corners = [
+        [px - hw, py - hh + 6],
+        [px + hw, py - hh + 6],
+        [px - hw, py + hh + 6],
+        [px + hw, py + hh + 6]
+      ];
+      for (const [cx, cy] of corners) {
+        const col = Math.floor(cx / TILE_SIZE);
+        const row = Math.floor(cy / TILE_SIZE);
+        if (isTileSolid(col, row)) return false;
+      }
+      return true;
+    }
+
+    function getDistrictName(px, py) {
+      const col = px / TILE_SIZE;
+      const row = py / TILE_SIZE;
+      if (row >= 21 && col >= 31) return 'OLD THAMES WAREHOUSE';
+      if (row >= 26) return 'THAMES EMBANKMENT';
+      if (col < 10 && row < 9) return '221B BAKER STREET';
+      if (col >= 10 && col < 17 && row < 9) return 'ROYAL TELEGRAPH OFFICE';
+      if (col >= 17 && col < 26 && row < 9) return 'BLOOMSBURY BOOKS';
+      if (col >= 26 && col < 35 && row < 9) return 'SCOTLAND YARD HQ';
+      if (col >= 35 && row < 9) return "ST. PAUL'S CLOCKTOWER";
+      if (col < 11 && row >= 9 && row < 17) return 'THE DUSTY LANTERN PUB';
+      if (col < 11 && row >= 17) return 'ROYAL APOTHECARY';
+      if (col >= 12 && col <= 21 && row >= 9 && row <= 16) return 'BLOOMSBURY SQUARE';
+      if (col >= 23 && col < 32 && row >= 9 && row < 17) return 'DIOGENES CLUB';
+      if (col >= 32 && row >= 9 && row < 18) return 'WHITECHAPEL ROOKERY';
+      return 'CENTRAL LONDON GASLIT STREETS';
+    }
+
+    /**
+     * =========================================================================
+     * 6. SOPHISTICATED PIXEL-ART RENDERING (Architecture, Lamps, Sprites & Portraits)
+     * =========================================================================
+     */
+    function drawTile(col, row, tile) {
+      const x = col * TILE_SIZE;
+      const y = row * TILE_SIZE;
+
+      if (tile === 0) {
+        // Cobblestone street with mortar seams
+        ctx.fillStyle = '#202430';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#2b3140';
+        const offset = (row % 2) * 8;
+        ctx.fillRect(x + 3 + offset, y + 5, 13, 8);
+        ctx.fillRect(x + 21 + offset, y + 19, 13, 8);
+        ctx.fillRect(x + 7, y + 33, 15, 8);
+        // Gaslight reflection puddles
+        if ((col * 7 + row * 13) % 17 === 0) {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.09)';
+          ctx.beginPath();
+          ctx.ellipse(x + 24, y + 26, 15, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (tile === 1) {
+        // Detailed Victorian Brick Wall with stone cornice & mullioned windows
+        ctx.fillStyle = '#4a2323';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5e2d2d';
+        ctx.fillRect(x + 2, y + 4, 20, 7);
+        ctx.fillRect(x + 25, y + 4, 20, 7);
+        ctx.fillRect(x + 12, y + 17, 20, 7);
+        ctx.fillRect(x + 2, y + 30, 20, 7);
+        ctx.fillRect(x + 25, y + 30, 20, 7);
+        // Stone belt course at bottom
+        ctx.fillStyle = '#333947';
+        ctx.fillRect(x, y + TILE_SIZE - 4, TILE_SIZE, 4);
+
+        // Arched Mullioned Windows
+        if (row > 0 && worldMap[row - 1] && worldMap[row - 1][col] === 2) {
+          const isLit = ((col * 3 + row) % 2 === 0);
+          ctx.fillStyle = '#1e1b18';
+          ctx.fillRect(x + 11, y + 7, 26, 30);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 11, y + 7, 26, 30);
+          ctx.fillStyle = isLit ? '#f59e0b' : '#1e293b';
+          ctx.fillRect(x + 14, y + 10, 9, 11);
+          ctx.fillRect(x + 25, y + 10, 9, 11);
+          ctx.fillRect(x + 14, y + 23, 9, 11);
+          ctx.fillRect(x + 25, y + 23, 9, 11);
+        }
+      } else if (tile === 10) {
+        // Civic Portland Stone Masonry (Scotland Yard, St. Paul's, Diogenes Club)
+        ctx.fillStyle = '#3b4252';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = '#2e3440';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE / 2 - 1);
+        ctx.strokeRect(x + 1, y + TILE_SIZE / 2, TILE_SIZE - 2, TILE_SIZE / 2 - 1);
+        if (row > 0 && worldMap[row - 1] && worldMap[row - 1][col] === 2) {
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(x + 12, y + 8, 24, 28);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(x + 15, y + 11, 18, 22);
+          // Mullion crossbars
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(x + 23, y + 11, 2, 22);
+          ctx.fillRect(x + 15, y + 21, 18, 2);
+        }
+      } else if (tile === 11) {
+        // Ornate Victorian Shopfront with striped awning & warm display window
+        ctx.fillStyle = '#292018';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        // Display bay window
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(x + 6, y + 16, 36, 24);
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 6, y + 16, 36, 24);
+        // Striped Victorian Shop Awning
+        ctx.fillStyle = '#7f1d1d';
+        ctx.fillRect(x + 2, y + 4, 44, 12);
+        ctx.fillStyle = '#fef3c7';
+        for (let sx = 6; sx < 42; sx += 10) {
+          ctx.fillRect(x + sx, y + 4, 4, 12);
+        }
+      } else if (tile === 2) {
+        // Pitched Slate Roof with ridge tiles
+        ctx.fillStyle = '#151923';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#232a3b';
+        ctx.fillRect(x, y + 6, TILE_SIZE, 4);
+        ctx.fillRect(x, y + 22, TILE_SIZE, 4);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(x, y + TILE_SIZE - 5, TILE_SIZE, 5);
+      } else if (tile === 3) {
+        // River Thames Water
+        ctx.fillStyle = '#0d1f30';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        const wave = Math.sin(Date.now() * 0.003 + col + row) * 4;
+        ctx.fillStyle = '#193854';
+        ctx.fillRect(x + 8 + wave, y + 14, 18, 3);
+        ctx.fillRect(x + 16 - wave, y + 32, 20, 3);
+      } else if (tile === 4) {
+        // Wooden Pier Planks
+        ctx.fillStyle = '#473121';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#332216';
+        for (let py = 0; py < TILE_SIZE; py += 12) {
+          ctx.fillRect(x, y + py, TILE_SIZE, 2);
+        }
+      } else if (tile === 5) {
+        // Cobblestone / Grass + Wrought Iron Fence
+        const underTile = (row >= 10 && row <= 15 && col >= 13 && col <= 20) ? 9 : 0;
+        drawTile(col, row, underTile);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x, y + 20, TILE_SIZE, 5);
+        for (let bx = 4; bx < TILE_SIZE; bx += 10) {
+          ctx.fillRect(x + bx, y + 6, 4, 38);
+          ctx.fillStyle = '#d4a348';
+          ctx.fillRect(x + bx + 1, y + 3, 2, 4);
+          ctx.fillStyle = '#0f172a';
+        }
+      } else if (tile === 6) {
+        // Cobblestone + Ornate Victorian Gas Street Lamp
+        drawTile(col, row, 0);
+        // Cast-iron fluted post & base
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(x + 16, y + 39, 16, 6);
+        ctx.fillRect(x + 19, y + 33, 10, 6);
+        ctx.fillRect(x + 21, y + 12, 6, 22);
+        // Crossbar
+        ctx.fillRect(x + 16, y + 14, 16, 2);
+        // Glass Lantern Housing & Glowing Gas Mantle
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(x + 17, y + 4);
+        ctx.lineTo(x + 31, y + 4);
+        ctx.lineTo(x + 28, y + 13);
+        ctx.lineTo(x + 20, y + 13);
+        ctx.closePath();
+        ctx.fill();
+        // Finial cap
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(x + 16, y + 2, 16, 2);
+        ctx.fillRect(x + 22, y - 1, 4, 3);
+      } else if (tile === 7) {
+        // Wooden Crates & Barrels
+        drawTile(col, row, 0);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x + 8, y + 10, 32, 32);
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 8, y + 10, 32, 32);
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + 10);
+        ctx.lineTo(x + 40, y + 42);
+        ctx.stroke();
+      } else if (tile === 8) {
+        // Locked Iron Warehouse Gate
+        drawTile(col, row, 0);
+        ctx.fillStyle = '#7f1d1d';
+        ctx.fillRect(x + 2, y + 6, TILE_SIZE - 4, 38);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 4, y + 8, TILE_SIZE - 8, 34);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x + 19, y + 20, 10, 10);
+      } else if (tile === 9) {
+        // Bloomsbury Park Grass
+        ctx.fillStyle = '#1a2e25';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#244033';
+        ctx.fillRect(x + 10, y + 12, 4, 6);
+        ctx.fillRect(x + 30, y + 28, 4, 6);
+      } else if (tile === 12) {
+        // Parked Hansom Cab Carriage Prop
+        drawTile(col, row, 0);
+        // Carriage cabin
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(x + 8, y + 6, 30, 26);
+        ctx.strokeStyle = '#d4a348';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 8, y + 6, 30, 26);
+        // Side window with warm interior glow
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(x + 16, y + 11, 12, 10);
+        // Spoked carriage wheel
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.arc(x + 23, y + 34, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#d4a348';
+        ctx.stroke();
+      }
+    }
+
+    // Sophisticated Multi-Layered Victorian Character Sprite Renderer
+    function drawCharacter(x, y, opts) {
+      const t = Date.now() * 0.014;
+      const walkCycle = opts.moving ? Math.sin(t) : 0;
+      const bob = opts.moving ? Math.abs(Math.sin(t)) * -2.8 : Math.sin(Date.now() * 0.004) * 0.8;
+      const drawY = y + bob;
+
+      // Ground drop shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 17, 14, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (opts.isDog) {
+        // Toby the Bloodhound (Detailed multi-tone sprite)
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x - 12, drawY - 3, 24, 13);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(x - 10, drawY - 2, 18, 9);
+        // Head & Snout
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(x + 6, drawY - 10, 11, 11);
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(x + 14, drawY - 5, 4, 5); // Nose
+        ctx.fillRect(x + 7, drawY - 7, 4, 9);  // Floppy hound ear
+        // Leather collar with brass tag
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(x + 5, drawY - 2, 3, 9);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x + 6, drawY + 6, 3, 3);
+        // Animated paws
+        const pawShift = walkCycle * 3;
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(x - 10 + pawShift, drawY + 10, 4, 7);
+        ctx.fillRect(x + 7 - pawShift, drawY + 10, 4, 7);
+        return;
+      }
+
+      // 1. Tailored Trousers & Polished Victorian Boots
+      const legStride = walkCycle * 3.5;
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(x - 7, drawY + 6 + legStride, 5, 11);
+      ctx.fillRect(x + 2, drawY + 6 - legStride, 5, 11);
+      // Boot heels
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(x - 8, drawY + 14 + legStride, 6, 3);
+      ctx.fillRect(x + 2, drawY + 14 - legStride, 6, 3);
+
+      // 2. Victorian Frock Coat / Detective Inverness Cape with Lapels
+      const coatSway = walkCycle * 1.5;
+      ctx.fillStyle = opts.coatColor || '#78350f';
+      // Coat skirt / tails
+      ctx.fillRect(x - 11 + coatSway, drawY - 1, 22, 11);
+      // Upper tailored shoulders
+      ctx.fillRect(x - 10, drawY - 9, 20, 10);
+
+      if (opts.hasCape) {
+        // Dramatic Detective Shoulder Capelet (Inverness Overcoat)
+        ctx.fillStyle = opts.capeColor || '#451a03';
+        ctx.beginPath();
+        ctx.moveTo(x - 13, drawY - 8);
+        ctx.lineTo(x + 13, drawY - 8);
+        ctx.lineTo(x + 15 + coatSway, drawY + 3);
+        ctx.lineTo(x - 15 + coatSway, drawY + 3);
+        ctx.closePath();
+        ctx.fill();
+        // Cape trim
+        ctx.fillStyle = '#d4a348';
+        ctx.fillRect(x - 14 + coatSway, drawY + 2, 28, 1.5);
+      }
+
+      // Waistcoat / Vest & White Wing-Collar Cravat
+      ctx.fillStyle = opts.vestColor || '#cbd5e1';
+      ctx.fillRect(x - 4, drawY - 8, 8, 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 2, drawY - 9, 4, 5); // Cravat
+
+      // Double-breasted Brass Buttons & Pocket Watch Chain
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(x - 5, drawY - 5, 1.5, 1.5);
+      ctx.fillRect(x + 3.5, drawY - 5, 1.5, 1.5);
+      ctx.fillRect(x - 5, drawY - 1, 1.5, 1.5);
+      ctx.fillRect(x + 3.5, drawY - 1, 1.5, 1.5);
+      // Gold pocket-watch chain arc
+      ctx.fillRect(x + 1, drawY + 1, 4, 1);
+
+      // 3. Arms, Magnifying Glass & Optional Walking Cane
+      const armSwing = -walkCycle * 2.5;
+      ctx.fillStyle = opts.coatColor || '#78350f';
+      ctx.fillRect(x - 13, drawY - 7 + armSwing, 3, 11);
+      ctx.fillRect(x + 10, drawY - 7 - armSwing, 3, 11);
+      // Gloved hands
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(x - 13, drawY + 3 + armSwing, 3, 3);
+      ctx.fillRect(x + 10, drawY + 3 - armSwing, 3, 3);
+
+      if (opts.hasMagnifier) {
+        // Detective Magnifying Lens held in left hand
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(x - 14, drawY + 1 + armSwing, 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(147, 197, 253, 0.55)';
+        ctx.fill();
+      }
+
+      if (opts.cane) {
+        // Polished mahogany walking cane with brass crook
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(x + 12, drawY + 2 - armSwing, 2, 16);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x + 11, drawY + 1 - armSwing, 4, 2);
+      }
+
+      // 4. Head, Facial Features & Mustache
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(x - 7, drawY - 21, 14, 12);
+
+      // Sideburns / Hair
+      ctx.fillStyle = opts.hairColor || '#334155';
+      ctx.fillRect(x - 8, drawY - 20, 2, 7);
+      ctx.fillRect(x + 6, drawY - 20, 2, 7);
+
+      // Expressive Eyes & Mustache
+      if (opts.dir !== 'up') {
+        const ex = opts.dir === 'left' ? -2 : opts.dir === 'right' ? 2 : 0;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x - 4 + ex, drawY - 16, 2, 3);
+        ctx.fillRect(x + 2 + ex, drawY - 16, 2, 3);
+
+        if (opts.mustache) {
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(x - 4 + ex, drawY - 12, 8, 2);
+        }
+      }
+
+      // 5. Period-Authentic Victorian Headwear
+      const hatCol = opts.hatColor || '#1e293b';
+      ctx.fillStyle = hatCol;
+      if (opts.isSherlock || opts.hatStyle === 'deerstalker') {
+        // Iconic Detective Deerstalker Cap with ear flaps & ribbon tie
+        ctx.fillRect(x - 11, drawY - 24, 22, 4);
+        ctx.fillRect(x - 7, drawY - 30, 14, 7);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(x - 7, drawY - 26, 14, 2);
+        // Side ear-flaps
+        ctx.fillStyle = hatCol;
+        ctx.fillRect(x - 8, drawY - 22, 2, 4);
+        ctx.fillRect(x + 6, drawY - 22, 2, 4);
+      } else if (opts.hatStyle === 'tophat') {
+        // Tall Victorian Silk Top Hat with satin band
+        ctx.fillRect(x - 11, drawY - 23, 22, 3);
+        ctx.fillRect(x - 7, drawY - 33, 14, 10);
+        ctx.fillStyle = '#b91c1c';
+        ctx.fillRect(x - 7, drawY - 25, 14, 2);
+      } else if (opts.hatStyle === 'bonnet') {
+        // Victorian Bonnet with ribbon trim
+        ctx.fillRect(x - 9, drawY - 25, 18, 6);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(x - 8, drawY - 21, 16, 2);
+      } else if (opts.hatStyle === 'helmet') {
+        // London Bobby Custodian Helmet with brass badge
+        ctx.fillRect(x - 8, drawY - 25, 16, 5);
+        ctx.fillRect(x - 6, drawY - 30, 12, 6);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x - 2, drawY - 26, 4, 4);
+      } else if (opts.hatStyle === 'cap') {
+        // Flat Newsboy Cap
+        ctx.fillRect(x - 8, drawY - 24, 17, 4);
+        ctx.fillRect(x - 7, drawY - 27, 14, 3);
+      } else {
+        // Classic Bowler Hat with gold/silk hatband
+        ctx.fillRect(x - 10, drawY - 23, 20, 3);
+        ctx.fillRect(x - 7, drawY - 29, 14, 6);
+        ctx.fillStyle = '#d4a348';
+        ctx.fillRect(x - 7, drawY - 25, 14, 2);
+      }
+
+      // 6. Floating Quest Indicator Badge
+      if (opts.indicator) {
+        const pulse = Math.sin(Date.now() * 0.007) * 3;
+        const badgeY = drawY - 45 + pulse;
+        ctx.fillStyle = opts.indicator === '★' ? '#f59e0b' : '#dc2626';
+        ctx.beginPath();
+        ctx.arc(x, badgeY, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(opts.indicator, x, badgeY + 4);
+      }
+    }
+
+    // High-Detail 96x96 Pixel-Art Victorian Portrait inside Dialogue & Cutscene Box
+    function drawPortrait(npc, targetCanvasId = 'portrait-canvas') {
+      const pCanvas = document.getElementById(targetCanvasId);
+      if (!pCanvas) return;
+      const pCtx = pCanvas.getContext('2d');
+      pCtx.clearRect(0, 0, 96, 96);
+
+      // Rich atmospheric background gradient
+      const bg = pCtx.createLinearGradient(0, 0, 0, 96);
+      bg.addColorStop(0, npc.isMoriarty ? '#2a0a12' : '#1e2638');
+      bg.addColorStop(1, '#0f131d');
+      pCtx.fillStyle = bg;
+      pCtx.fillRect(0, 0, 96, 96);
+
+      // Subtle gaslight / crimson halo behind character
+      pCtx.fillStyle = npc.isMoriarty ? 'rgba(225, 29, 72, 0.22)' : 'rgba(251, 191, 36, 0.14)';
+      pCtx.beginPath();
+      pCtx.arc(48, 44, 34, 0, Math.PI * 2);
+      pCtx.fill();
+
+      // Tailored Victorian Frock Coat & Lapels
+      pCtx.fillStyle = npc.coatColor || '#334155';
+      pCtx.fillRect(14, 64, 68, 32);
+      // Darker coat lapels
+      pCtx.fillStyle = 'rgba(0,0,0,0.32)';
+      pCtx.beginPath();
+      pCtx.moveTo(34, 64);
+      pCtx.lineTo(48, 86);
+      pCtx.lineTo(28, 82);
+      pCtx.fill();
+      pCtx.beginPath();
+      pCtx.moveTo(62, 64);
+      pCtx.lineTo(48, 86);
+      pCtx.lineTo(68, 82);
+      pCtx.fill();
+
+      // Waistcoat & Wing-Collar Shirt with Cravat
+      pCtx.fillStyle = npc.vestColor || '#e2e8f0';
+      pCtx.fillRect(38, 64, 20, 32);
+      pCtx.fillStyle = '#ffffff';
+      pCtx.fillRect(42, 62, 12, 14);
+      // Cravat pin
+      pCtx.fillStyle = npc.isMoriarty ? '#f43f5e' : '#fbbf24';
+      pCtx.fillRect(46, 69, 4, 4);
+
+      // Neck & Sculpted Face
+      pCtx.fillStyle = npc.isMoriarty ? '#e2e8f0' : '#f5c293';
+      pCtx.fillRect(40, 54, 16, 10);
+      pCtx.fillStyle = npc.isMoriarty ? '#f1f5f9' : '#fed7aa';
+      pCtx.fillRect(28, 26, 40, 32);
+
+      // Sideburns / Hair
+      pCtx.fillStyle = npc.isMoriarty ? '#94a3b8' : '#334155';
+      pCtx.fillRect(25, 28, 4, 16);
+      pCtx.fillRect(67, 28, 4, 16);
+
+      // Expressive Eyes & Eyebrows
+      pCtx.fillStyle = '#1e293b';
+      if (npc.isMoriarty) {
+        // Menacing angled brows & monocle
+        pCtx.fillRect(34, 34, 8, 3);
+        pCtx.fillRect(54, 34, 8, 3);
+      } else {
+        pCtx.fillRect(34, 35, 8, 2);
+        pCtx.fillRect(54, 35, 8, 2);
+      }
+      pCtx.fillStyle = '#ffffff';
+      pCtx.fillRect(35, 39, 6, 5);
+      pCtx.fillRect(55, 39, 6, 5);
+      pCtx.fillStyle = npc.isMoriarty ? '#be123c' : '#0f172a';
+      pCtx.fillRect(37, 39, 4, 5);
+      pCtx.fillRect(57, 39, 4, 5);
+
+      if (npc.isMoriarty) {
+        // Gold Monocle rim & chain
+        pCtx.strokeStyle = '#fbbf24';
+        pCtx.lineWidth = 2;
+        pCtx.strokeRect(53, 37, 10, 9);
+        pCtx.fillStyle = '#fbbf24';
+        pCtx.fillRect(63, 44, 2, 16);
+      }
+
+      // Nose & Mustache / Sinister Smile
+      pCtx.fillStyle = npc.isMoriarty ? '#cbd5e1' : '#e5a975';
+      pCtx.fillRect(46, 41, 4, 7);
+      if (npc.mustache) {
+        pCtx.fillStyle = '#475569';
+        pCtx.fillRect(36, 49, 24, 4);
+      } else if (npc.isMoriarty) {
+        pCtx.fillStyle = '#881337';
+        pCtx.fillRect(40, 51, 16, 2);
+        pCtx.fillRect(38, 49, 2, 2);
+        pCtx.fillRect(56, 49, 2, 2);
+      } else {
+        pCtx.fillStyle = '#9a3412';
+        pCtx.fillRect(42, 51, 12, 2);
+      }
+
+      // Period Headwear
+      pCtx.fillStyle = npc.hatColor || '#1e293b';
+      if (npc.isSherlock || npc.hatStyle === 'deerstalker') {
+        pCtx.fillRect(18, 20, 60, 6);
+        pCtx.fillRect(26, 8, 44, 13);
+        pCtx.fillStyle = '#92400e';
+        pCtx.fillRect(26, 17, 44, 3);
+      } else if (npc.hatStyle === 'tophat') {
+        pCtx.fillRect(16, 20, 64, 5);
+        pCtx.fillRect(26, 2, 44, 18);
+        pCtx.fillStyle = '#b91c1c';
+        pCtx.fillRect(26, 16, 44, 4);
+      } else if (npc.hatStyle === 'bonnet') {
+        pCtx.fillRect(22, 14, 52, 14);
+        pCtx.fillStyle = '#f43f5e';
+        pCtx.fillRect(22, 24, 52, 4);
+      } else if (npc.hatStyle === 'helmet') {
+        pCtx.fillRect(22, 18, 52, 7);
+        pCtx.fillRect(28, 6, 40, 14);
+        pCtx.fillStyle = '#fbbf24';
+        pCtx.fillRect(44, 12, 8, 8);
+      } else {
+        pCtx.fillRect(18, 20, 60, 5);
+        pCtx.fillRect(26, 10, 44, 11);
+        pCtx.fillStyle = '#d4a348';
+        pCtx.fillRect(26, 17, 44, 3);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. MAIN GAME UPDATE & RENDER LOOP
+     * =========================================================================
+     */
+    let lastFrameTime = 0;
+
+    function gameLoop(timestamp) {
+      if (!state.running) return;
+      const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = timestamp;
+
+      updateGame(dt);
+      renderGame();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updateGame(dt) {
+      if (state.cutscene) {
+        updateCutscene(dt);
+        return;
+      }
+      if (state.paused) return;
+
+      // Update timer
+      state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+
+      // Movement vector from WASD / Arrow Keys
+      let dx = 0;
+      let dy = 0;
+      if (state.keys['KeyW'] || state.keys['ArrowUp']) dy -= 1;
+      if (state.keys['KeyS'] || state.keys['ArrowDown']) dy += 1;
+      if (state.keys['KeyA'] || state.keys['ArrowLeft']) dx -= 1;
+      if (state.keys['KeyD'] || state.keys['ArrowRight']) dx += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        // Normalize diagonal speed
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+
+        // Facing direction
+        if (Math.abs(dx) > Math.abs(dy)) {
+          state.player.dir = dx < 0 ? 'left' : 'right';
+        } else {
+          state.player.dir = dy < 0 ? 'up' : 'down';
+        }
+
+        const nextX = state.player.x + dx * state.player.speed * dt;
+        const nextY = state.player.y + dy * state.player.speed * dt;
+
+        // Axis-separated collision for smooth wall sliding
+        if (canMoveTo(nextX, state.player.y)) state.player.x = nextX;
+        if (canMoveTo(state.player.x, nextY)) state.player.y = nextY;
+
+        state.player.moving = true;
+        state.player.animTime += dt;
+        if (state.player.animTime > 0.28) {
+          state.player.animTime = 0;
+          audio.playSfx('step');
+        }
+
+        // Record breadcrumb for follower companion
+        state.player.history.unshift({
+          x: state.player.x,
+          y: state.player.y,
+          dir: state.player.dir
+        });
+        if (state.player.history.length > 24) state.player.history.pop();
+      } else {
+        state.player.moving = false;
+      }
+
+      // Update Follower Companion position smoothly behind Watson
+      if (state.player.history.length >= 16) {
+        const target = state.player.history[15];
+        const dist = Math.hypot(target.x - state.ally.x, target.y - state.ally.y);
+        if (dist > 4) {
+          state.ally.x += (target.x - state.ally.x) * 8 * dt;
+          state.ally.y += (target.y - state.ally.y) * 8 * dt;
+          state.ally.dir = target.dir;
+          state.ally.moving = true;
+        } else {
+          state.ally.moving = false;
+        }
+      } else {
+        state.ally.moving = false;
+      }
+
+      // Smooth Camera Centering on Watson
+      const worldW = MAP_COLS * TILE_SIZE;
+      const worldH = MAP_ROWS * TILE_SIZE;
+      const targetCamX = Math.max(0, Math.min(worldW - gameCanvas.width, state.player.x - gameCanvas.width / 2));
+      const targetCamY = Math.max(0, Math.min(worldH - gameCanvas.height, state.player.y - gameCanvas.height / 2));
+      state.camera.x += (targetCamX - state.camera.x) * 10 * dt;
+      state.camera.y += (targetCamY - state.camera.y) * 10 * dt;
+
+      // Update District HUD text
+      document.getElementById('hud-location').textContent = getDistrictName(state.player.x, state.player.y);
+
+      // Update Roaming London NPCs along their street patrol routes
+      updateRoamingNpcs(dt);
+
+      // Update Chimney Smoke Puffs
+      if (Math.random() < 0.14) {
+        const ch = chimneys[Math.floor(Math.random() * chimneys.length)];
+        smokeParticles.push({
+          x: ch.x + 20,
+          y: ch.y + 4,
+          r: 4 + Math.random() * 4,
+          alpha: 0.35
+        });
+      }
+      for (let i = smokeParticles.length - 1; i >= 0; i--) {
+        const p = smokeParticles[i];
+        p.y -= 18 * dt;
+        p.x += 10 * dt;
+        p.r += 4 * dt;
+        p.alpha -= 0.08 * dt;
+        if (p.alpha <= 0) smokeParticles.splice(i, 1);
+      }
+
+      // Check Proximity to NPCs or Locked Gate
+      checkInteractions();
+    }
+
+    function updateRoamingNpcs(dt) {
+      npcs.forEach(npc => {
+        if (!npc.roam || !npc.roam.waypoints || npc.roam.waypoints.length < 2) return;
+
+        // Pause momentarily if Watson is right next to them
+        const distToPlayer = Math.hypot(state.player.x - npc.x, state.player.y - npc.y);
+        if (distToPlayer < 68) {
+          npc.moving = false;
+          return;
+        }
+
+        if (npc.roam.pauseTimer && npc.roam.pauseTimer > 0) {
+          npc.roam.pauseTimer -= dt;
+          npc.moving = false;
+          return;
+        }
+
+        const wpIdx = npc.roam.wpIndex || 0;
+        const target = npc.roam.waypoints[wpIdx];
+        const dx = target.x - npc.x;
+        const dy = target.y - npc.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 4) {
+          npc.roam.wpIndex = (wpIdx + 1) % npc.roam.waypoints.length;
+          npc.roam.pauseTimer = 1.2 + Math.random() * 1.4; // Pause & look around
+          npc.moving = false;
+        } else {
+          const step = (npc.roam.speed || 55) * dt;
+          npc.x += (dx / dist) * step;
+          npc.y += (dy / dist) * step;
+          npc.moving = true;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            npc.dir = dx < 0 ? 'left' : 'right';
+          } else {
+            npc.dir = dy < 0 ? 'up' : 'down';
+          }
+        }
+      });
+    }
+
+    function checkInteractions() {
+      const promptEl = document.getElementById('interact-prompt');
+      const promptText = document.getElementById('interact-prompt-text');
+      state.nearbyTarget = null;
+
+      // 1. Check Active-Act NPCs
+      for (const npc of npcs) {
+        if (npc.visibleAct && npc.visibleAct !== state.currentAct) continue;
+
+        const dist = Math.hypot(state.player.x - npc.x, state.player.y - npc.y);
+        const cooldownUntil = state.confrontCooldowns[npc.id] || 0;
+        const isKeyEncounter =
+          (npc.clueId && npc.clueAct === state.currentAct && !npc.talked) ||
+          Boolean(npc.requiresCluesForAct) ||
+          Boolean(npc.isSherlock);
+
+        // Auto-trigger confrontation dialogue immediately when stepping up to a key character
+        if (dist < 56 && isKeyEncounter && Date.now() > cooldownUntil && !state.activeDialogue && !state.cutscene) {
+          state.confrontCooldowns[npc.id] = Date.now() + 5000;
+          state.nearbyTarget = { type: 'npc', data: npc };
+          promptEl.classList.add('hidden');
+          triggerInteraction();
+          return;
+        }
+
+        if (dist < 64) {
+          state.nearbyTarget = { type: 'npc', data: npc };
+          if (npc.id === 'decoy_act1') {
+            promptText.textContent = `APPROACH SILHOUETTE [E]`;
+          } else if (npc.id === 'trap_act2') {
+            promptText.textContent = `INSPECT CLOCKTOWER SHADOW [E]`;
+          } else if (npc.isSherlock) {
+            promptText.textContent = `RESCUE SHERLOCK HOLMES [E]`;
+          } else {
+            promptText.textContent = `QUESTION ${npc.name.toUpperCase()} [E]`;
+          }
+          promptEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      // 2. Check Locked Warehouse Gate (col 36-37, row 21)
+      if (!state.gateUnlocked) {
+        const gateCenterX = 37 * TILE_SIZE;
+        const gateCenterY = 21.5 * TILE_SIZE;
+        const distGate = Math.hypot(state.player.x - gateCenterX, state.player.y - gateCenterY);
+        if (distGate < 74) {
+          state.nearbyTarget = { type: 'gate' };
+          promptText.textContent = `INSPECT IRON GATE [E]`;
+          promptEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      promptEl.classList.add('hidden');
+    }
+
+    // Determine the primary active objective target on the London map for the Detective Compass Arrow
+    function getNextObjectiveTarget() {
+      const actNum = state.currentAct;
+      // 1. Find nearest uncollected clue witness for current act
+      let nearestWitness = null;
+      let nearestDist = Infinity;
+      for (const npc of npcs) {
+        if (npc.clueId && npc.clueAct === actNum && !npc.talked) {
+          const d = Math.hypot(npc.x - state.player.x, npc.y - state.player.y);
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearestWitness = npc;
+          }
+        }
+      }
+      if (nearestWitness) {
+        return { x: nearestWitness.x, y: nearestWitness.y, label: nearestWitness.name };
+      }
+
+      // 2. If all 3 clues for the act are found, point to the Act Finale Silhouette or Sherlock!
+      if (actNum === 1) {
+        const decoy = npcs.find(n => n.id === 'decoy_act1');
+        if (decoy) return { x: decoy.x, y: decoy.y, label: 'Bloomsbury Silhouette' };
+      } else if (actNum === 2) {
+        const trap = npcs.find(n => n.id === 'trap_act2');
+        if (trap) return { x: trap.x, y: trap.y, label: "St. Paul's Clocktower" };
+      } else if (actNum === 3) {
+        const sherlock = npcs.find(n => n.id === 'sherlock');
+        if (sherlock) return { x: sherlock.x, y: sherlock.y, label: 'Sherlock Holmes' };
+      }
+      return null;
+    }
+
+    // Draw ornate brass & crimson Detective Compass Arrow guiding Watson to the next lead
+    function drawDetectiveGuidanceArrow() {
+      if (state.cutscene || state.activeDialogue) return;
+      const target = getNextObjectiveTarget();
+      if (!target) return;
+
+      const dx = target.x - state.player.x;
+      const dy = target.y - state.player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 62) return; // Already right next to target
+
+      const angle = Math.atan2(dy, dx);
+      const pulse = Math.sin(Date.now() * 0.008) * 5;
+      const orbitRadius = 46 + pulse;
+      const arrowX = state.player.x + Math.cos(angle) * orbitRadius;
+      const arrowY = state.player.y + Math.sin(angle) * orbitRadius;
+
+      ctx.save();
+      ctx.translate(arrowX, arrowY);
+      ctx.rotate(angle);
+
+      // Warm golden aura around arrow
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 18);
+      glow.addColorStop(0, 'rgba(251, 191, 36, 0.55)');
+      glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Detective Brass & Crimson Compass Pointer
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(-8, -8);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-8, 8);
+      ctx.closePath();
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.stroke();
+
+      // Inner crimson jewel center
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(-1, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function renderGame() {
+      const w = gameCanvas.width;
+      const h = gameCanvas.height;
+
+      ctx.fillStyle = '#090b10';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      const shakeX = state.cutscene && state.cutscene.shake > 0 ? (Math.random() - 0.5) * 10 : 0;
+      const shakeY = state.cutscene && state.cutscene.shake > 0 ? (Math.random() - 0.5) * 10 : 0;
+      ctx.translate(-Math.floor(state.camera.x + shakeX), -Math.floor(state.camera.y + shakeY));
+
+      // Visible tile range optimization
+      const startCol = Math.max(0, Math.floor(state.camera.x / TILE_SIZE) - 1);
+      const endCol = Math.min(MAP_COLS - 1, Math.ceil((state.camera.x + w) / TILE_SIZE) + 1);
+      const startRow = Math.max(0, Math.floor(state.camera.y / TILE_SIZE) - 1);
+      const endRow = Math.min(MAP_ROWS - 1, Math.ceil((state.camera.y + h) / TILE_SIZE) + 1);
+
+      for (let r = startRow; r <= endRow; r++) {
+        for (let c = startCol; c <= endCol; c++) {
+          drawTile(c, r, worldMap[r][c]);
+        }
+      }
+
+      // Building Wooden Signboards
+      buildingSigns.forEach(sign => {
+        const sx = sign.col * TILE_SIZE;
+        const sy = sign.row * TILE_SIZE;
+        ctx.font = 'bold 10px "Press Start 2P", monospace';
+        const textW = ctx.measureText(sign.text).width + 14;
+        ctx.fillStyle = 'rgba(15, 18, 26, 0.9)';
+        ctx.fillRect(sx - textW / 2, sy - 9, textW, 18);
+        ctx.strokeStyle = '#d4a348';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx - textW / 2, sy - 9, textW, 18);
+        ctx.fillStyle = '#fbbf24';
+        ctx.textAlign = 'center';
+        ctx.fillText(sign.text, sx, sy + 4);
+      });
+
+      // Collect all entities to Y-sort them properly for 2.5D top-down depth
+      const currentAlly = ALLIES[state.allyIndex];
+      const renderList = [
+        {
+          y: state.ally.y,
+          draw: () => drawCharacter(state.ally.x, state.ally.y, {
+            coatColor: currentAlly.coat,
+            vestColor: '#fef3c7',
+            hatColor: currentAlly.hat,
+            hatStyle: currentAlly.name.includes('Constable') ? 'helmet' : 'cap',
+            dir: state.ally.dir,
+            moving: state.ally.moving,
+            isDog: currentAlly.isDog
+          })
+        },
+        {
+          y: state.player.y,
+          draw: () => drawCharacter(state.player.x, state.player.y, {
+            coatColor: '#5c2d16',    // Rich Victorian Detective Tweed Coat
+            capeColor: '#3e1d0d',    // Inverness Detective Shoulder Cape
+            hasCape: true,
+            hasMagnifier: true,      // Brass Detective Magnifying Lens
+            vestColor: '#fde68a',    // Cream Silk Waistcoat
+            hatColor: '#451a03',     // Detective Deerstalker Cap
+            hatStyle: 'deerstalker',
+            mustache: true,
+            cane: true,
+            dir: state.player.dir,
+            moving: state.player.moving
+          })
+        }
+      ];
+
+      npcs.forEach(npc => {
+        if (npc.visibleAct && npc.visibleAct !== state.currentAct) return;
+
+        let indicator = null;
+        if (npc.isSherlock) {
+          indicator = '★';
+        } else if (npc.clueId && npc.clueAct === state.currentAct && !npc.talked) {
+          indicator = '!';
+        }
+        renderList.push({
+          y: npc.y,
+          draw: () => drawCharacter(npc.x, npc.y, {
+            coatColor: npc.coatColor,
+            vestColor: npc.vestColor,
+            hatColor: npc.hatColor,
+            hatStyle: npc.hatStyle,
+            mustache: npc.mustache,
+            cane: npc.cane,
+            dir: npc.dir || 'down',
+            moving: Boolean(npc.moving),
+            isSherlock: npc.isSherlock,
+            indicator
+          })
+        });
+      });
+
+      // Render Cutscene Actors (e.g., Professor Moriarty & Fog Swirl)
+      if (state.cutscene && state.cutscene.moriarty) {
+        const m = state.cutscene.moriarty;
+        if (m.alpha > 0.02) {
+          renderList.push({
+            y: m.y,
+            draw: () => {
+              ctx.save();
+              ctx.globalAlpha = m.alpha;
+              drawCharacter(m.x, m.y, {
+                coatColor: '#090d16',
+                capeColor: '#4c0519',
+                hasCape: true,
+                vestColor: '#9f1239',
+                hatColor: '#000000',
+                hatStyle: 'tophat',
+                cane: true,
+                dir: m.dir || 'down',
+                moving: m.moving
+              });
+              ctx.restore();
+            }
+          });
+        }
+      }
+
+      renderList.sort((a, b) => a.y - b.y);
+      renderList.forEach(item => item.draw());
+
+      // Draw Detective Guidance Arrow pointing toward next active clue or lead
+      drawDetectiveGuidanceArrow();
+
+      // Cutscene Smoke/Fog Vanish Burst around Moriarty
+      if (state.cutscene && state.cutscene.smokeBurst) {
+        state.cutscene.smokeBurst.forEach(p => {
+          ctx.fillStyle = `rgba(226, 232, 240, ${Math.max(0, p.alpha)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Chimney Smoke Puffs
+      smokeParticles.forEach(p => {
+        ctx.fillStyle = `rgba(203, 213, 225, ${Math.max(0, p.alpha)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Dramatic Warm Gaslight Light Cones & Radial Pools around Street Lamps
+      gasLamps.forEach(([c, r]) => {
+        const lx = c * TILE_SIZE + 24;
+        const ly = r * TILE_SIZE + 9;
+        const flicker = 105 + Math.sin(Date.now() * 0.011 + c * r) * 8;
+
+        // Ground light pool
+        const groundGrad = ctx.createRadialGradient(lx, ly + 28, 6, lx, ly + 28, flicker);
+        groundGrad.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
+        groundGrad.addColorStop(0.55, 'rgba(245, 158, 11, 0.14)');
+        groundGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = groundGrad;
+        ctx.beginPath();
+        ctx.arc(lx, ly + 28, flicker, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lantern flame core halo
+        const bulbGrad = ctx.createRadialGradient(lx, ly, 2, lx, ly, 26);
+        bulbGrad.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
+        bulbGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = bulbGrad;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 26, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Drifting Victorian Fog Overlays across the streets
+      state.fogClouds.forEach(f => {
+        f.x += f.vx * 0.016;
+        if (f.x - f.r > MAP_COLS * TILE_SIZE) f.x = -f.r;
+        const grad = ctx.createRadialGradient(f.x, f.y, 15, f.x, f.y, f.r);
+        grad.addColorStop(0, 'rgba(148, 163, 184, 0.13)');
+        grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+
+      // Lightning flash overlay during dramatic cutscenes
+      if (state.cutscene && state.cutscene.flashAlpha > 0) {
+        ctx.fillStyle = `rgba(248, 250, 252, ${state.cutscene.flashAlpha})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Screen-space atmospheric rain & dark vignette
+      ctx.strokeStyle = 'rgba(186, 210, 245, 0.24)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      state.rainDrops.forEach(d => {
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 2.5, d.y + d.len);
+        d.y += d.speed * 0.016;
+        d.x -= 48 * 0.016;
+        if (d.y > h) {
+          d.y = -10;
+          d.x = Math.random() * w;
+        }
+      });
+      ctx.stroke();
+
+      // Moody Gaslight Vignette around screen edges
+      const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.32, w / 2, h / 2, Math.max(w, h) * 0.72);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(6, 8, 14, 0.62)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    /**
+     * =========================================================================
+     * 8. CINEMATIC CUTSCENES (MORIARTY ENCOUNTERS) & 3-ACT STORY PROGRESSION
+     * =========================================================================
+     */
+    const MORIARTY_PORTRAIT = {
+      name: 'Professor James Moriarty',
+      coatColor: '#090d16',
+      vestColor: '#9f1239',
+      hatColor: '#000000',
+      hatStyle: 'tophat',
+      isMoriarty: true
+    };
+
+    const WATSON_PORTRAIT = {
+      name: 'Detective John Watson',
+      coatColor: '#5c2d16',
+      vestColor: '#fde68a',
+      hatColor: '#451a03',
+      hatStyle: 'deerstalker',
+      mustache: true
+    };
+
+    function startMoriartyCutscene(actCompleted) {
+      state.paused = true;
+      state.player.moving = false;
+      state.ally.moving = false;
+      document.getElementById('interact-prompt').classList.add('hidden');
+      document.getElementById('game-hud').classList.add('hidden');
+      document.getElementById('cutscene-overlay').classList.remove('hidden');
+
+      audio.setMood('cutscene');
+      audio.playSfx('shock');
+
+      const isAct1 = actCompleted === 1;
+      document.getElementById('cutscene-chapter-label').textContent = isAct1
+        ? 'CINEMATIC SEQUENCE • THE BLOOMSBURY DECOY'
+        : "CINEMATIC SEQUENCE • ST. PAUL'S CLOCKTOWER AMBUSH";
+
+      const lines = isAct1
+        ? [
+            {
+              speaker: 'DETECTIVE JOHN WATSON',
+              portrait: WATSON_PORTRAIT,
+              voice: {
+                gender: 'male',
+                dialect: 'posh',
+                pitch: 0.97,
+                rate: 0.96,
+                geminiVoice: 'Iapetus',
+                actingPrompt: 'Speak in an earnest, loyal, educated British London gentleman accent like Dr. John Watson'
+              },
+              text: "Sherlock! Thank heavens—we followed your cipher straight to Bloomsbury Square!"
+            },
+            {
+              speaker: 'PROFESSOR JAMES MORIARTY',
+              portrait: MORIARTY_PORTRAIT,
+              voice: {
+                gender: 'male',
+                dialect: 'posh',
+                pitch: 0.90,
+                rate: 0.91,
+                geminiVoice: 'Alnilam',
+                actingPrompt: 'Speak in a chilling, cultured, theatrical British Received Pronunciation villain accent like Professor Moriarty'
+              },
+              action: 'revealMoriarty',
+              text: "Alas, Detective Watson... you are pursuing a phantom! That coat and deerstalker were merely bait."
+            },
+            {
+              speaker: 'PROFESSOR JAMES MORIARTY',
+              portrait: MORIARTY_PORTRAIT,
+              voice: {
+                gender: 'male',
+                dialect: 'posh',
+                pitch: 0.90,
+                rate: 0.91,
+                geminiVoice: 'Alnilam',
+                actingPrompt: 'Speak in a cold, menacing, aristocratic British English accent with dramatic pauses'
+              },
+              text: "Sherlock Holmes is already bound in chains! Meddle further in London's fog, and you will share his fate!"
+            },
+            {
+              speaker: 'PROFESSOR JAMES MORIARTY',
+              portrait: MORIARTY_PORTRAIT,
+              voice: {
+                gender: 'male',
+                dialect: 'posh',
+                pitch: 0.90,
+                rate: 0.92,
+                geminiVoice: 'Alnilam',
+                actingPrompt: 'Speak with sinister British aristocratic amusement and a cold laugh'
+              },
+              action: 'vanishMoriarty',
+              text: "Catch me if you can, Doctor... HAHAHAHA!"
+            }
+          ]
+        : [
+            {
+              speaker: 'DETECTIVE JOHN WATSON',
+              portrait: WATSON_PORTRAIT,
+              voice: {
+                gender: 'male',
+                dialect: 'posh',
+                pitch: 0.97,
+                rate: 0.97,
+                geminiVoice: 'Iapetus',
+                actingPrompt: 'Speak in a resolute, brave British London gentleman accent demanding justice'
+              },
+              text: "Hold right there! Scotland Yard has St. Paul's Clocktower surrounded—release Holmes!"
+            },
+            {
+              speaker: 'PROFESSOR JAMES MORIARTY',
+              portrait: MORIARTY_PORTRAIT,
+              voice: {
+                gender: 'male',
+                dialect: 'posh',
+                pitch: 0.90,
+                rate: 0.91,
+                geminiVoice: 'Alnilam',
+                actingPrompt: 'Speak in a mocking, razor-sharp British Received Pronunciation mastermind accent'
+              },
+              action: 'revealMoriarty',
+              text: "Always one step behind the chime of the clock, Watson! My carriage has already departed for the river!"
+            },
+            {
+              speaker: 'PROFESSOR JAMES MORIARTY',
+              portrait: MORIARTY_PORTRAIT,
+              voice: {
+                gender: 'male',
+                dialect: 'posh',
+                pitch: 0.90,
+                rate: 0.91,
+                geminiVoice: 'Alnilam',
+                actingPrompt: 'Speak in a dark, ominous aristocratic British English accent'
+              },
+              text: "Before dawn breaks over the Thames, Sherlock Holmes will vanish from England forever!"
+            },
+            {
+              speaker: 'PROFESSOR JAMES MORIARTY',
+              portrait: MORIARTY_PORTRAIT,
+              voice: {
+                gender: 'male',
+                dialect: 'posh',
+                pitch: 0.90,
+                rate: 0.92,
+                geminiVoice: 'Alnilam',
+                actingPrompt: 'Speak with theatrical Victorian British villainy as you vanish into the fog'
+              },
+              action: 'vanishMoriarty',
+              text: "Farewell, Detective... the fog claims all!"
+            }
+          ];
+
+      state.cutscene = {
+        actCompleted,
+        step: 0,
+        lines,
+        shake: 0.6,
+        flashAlpha: 0.85,
+        smokeBurst: [],
+        moriarty: {
+          x: state.player.x + 56,
+          y: state.player.y - 24,
+          alpha: 0,
+          vanishing: false,
+          dir: 'left',
+          moving: false
+        }
+      };
+
+      renderCutsceneStep();
+    }
+
+    function renderCutsceneStep() {
+      const cs = state.cutscene;
+      if (!cs) return;
+      const lineObj = cs.lines[cs.step];
+
+      document.getElementById('cutscene-speaker').textContent = lineObj.speaker;
+      document.getElementById('cutscene-speaker').className = lineObj.portrait.isMoriarty
+        ? 'font-pixel text-xs sm:text-sm text-rose-400 mb-1.5 tracking-wider'
+        : 'font-pixel text-xs sm:text-sm text-amber-300 mb-1.5 tracking-wider';
+      document.getElementById('cutscene-subtitle').textContent = `"${lineObj.text}"`;
+      drawPortrait(lineObj.portrait, 'cutscene-portrait');
+
+      if (lineObj.action === 'revealMoriarty') {
+        cs.moriarty.alpha = 1;
+        cs.flashAlpha = 0.7;
+        cs.shake = 0.45;
+        audio.playSfx('thunder');
+        spawnSmokeBurst(cs.moriarty.x, cs.moriarty.y);
+      } else if (lineObj.action === 'vanishMoriarty') {
+        cs.moriarty.vanishing = true;
+        cs.flashAlpha = 0.65;
+        audio.playSfx('thunder');
+        spawnSmokeBurst(cs.moriarty.x, cs.moriarty.y);
+      }
+
+      voiceEngine.speak(lineObj.text, lineObj.voice);
+
+      const btn = document.getElementById('btn-cutscene-next');
+      btn.textContent = cs.step === cs.lines.length - 1
+        ? `BEGIN ACT ${cs.actCompleted + 1} ▶`
+        : 'CONTINUE ▶';
+    }
+
+    function spawnSmokeBurst(cx, cy) {
+      if (!state.cutscene) return;
+      for (let i = 0; i < 22; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 25 + Math.random() * 65;
+        state.cutscene.smokeBurst.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 15,
+          r: 10 + Math.random() * 14,
+          alpha: 0.85
+        });
+      }
+    }
+
+    function updateCutscene(dt) {
+      const cs = state.cutscene;
+      if (!cs) return;
+
+      // Smoothly pan camera midpoint between Watson & Moriarty
+      const focusX = (state.player.x + cs.moriarty.x) / 2;
+      const focusY = (state.player.y + cs.moriarty.y) / 2;
+      const worldW = MAP_COLS * TILE_SIZE;
+      const worldH = MAP_ROWS * TILE_SIZE;
+      const targetCamX = Math.max(0, Math.min(worldW - gameCanvas.width, focusX - gameCanvas.width / 2));
+      const targetCamY = Math.max(0, Math.min(worldH - gameCanvas.height, focusY - gameCanvas.height / 2));
+      state.camera.x += (targetCamX - state.camera.x) * 6 * dt;
+      state.camera.y += (targetCamY - state.camera.y) * 6 * dt;
+
+      if (cs.shake > 0) cs.shake = Math.max(0, cs.shake - dt);
+      if (cs.flashAlpha > 0) cs.flashAlpha = Math.max(0, cs.flashAlpha - dt * 1.4);
+
+      if (cs.moriarty.vanishing && cs.moriarty.alpha > 0) {
+        cs.moriarty.alpha = Math.max(0, cs.moriarty.alpha - dt * 0.9);
+        cs.moriarty.x += 22 * dt;
+      }
+
+      for (let i = cs.smokeBurst.length - 1; i >= 0; i--) {
+        const p = cs.smokeBurst[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.r += 12 * dt;
+        p.alpha -= 0.55 * dt;
+        if (p.alpha <= 0) cs.smokeBurst.splice(i, 1);
+      }
+    }
+
+    function advanceCutscene() {
+      const cs = state.cutscene;
+      if (!cs) return;
+
+      if (cs.step < cs.lines.length - 1) {
+        cs.step++;
+        renderCutsceneStep();
+      } else {
+        finishCutsceneAndAdvanceAct(cs.actCompleted);
+      }
+    }
+
+    function finishCutsceneAndAdvanceAct(completedAct) {
+      voiceEngine.stop();
+      document.getElementById('cutscene-overlay').classList.add('hidden');
+      state.cutscene = null;
+      state.confrontCooldowns = {};
+
+      const nextAct = completedAct + 1;
+      state.currentAct = nextAct;
+      audio.setMood('investigation');
+
+      // Scene transition screen between chapters so the game shifts to a new London district!
+      const sceneConfig = {
+        2: {
+          title: 'ACT II: THE CLOCKTOWER CONSPIRACY',
+          quote: '"Moriarty vanished into the fog—shifting investigation to the Royal Telegraph District..."',
+          spawnX: 13 * TILE_SIZE + 24,
+          spawnY: 8.8 * TILE_SIZE,
+          toastBody: 'New Scene: Royal Telegraph District! Question Irene Adler, Dr. Verner & Lestrade.'
+        },
+        3: {
+          title: 'ACT III: SHOWDOWN AT THE THAMES',
+          quote: '"Dawn approaches over the Thames—advancing to the Diogenes Club & River Docks..."',
+          spawnX: 26 * TILE_SIZE + 24,
+          spawnY: 16.5 * TILE_SIZE,
+          toastBody: 'Final Scene: Diogenes & Thames Docks! Question Mycroft, Cabby Arthur & Pip.'
+        }
+      };
+
+      const cfg = sceneConfig[nextAct];
+      const loadingScreen = document.getElementById('loading-screen');
+      const barFill = document.getElementById('loading-bar-fill');
+      const percentEl = document.getElementById('loading-percent');
+      const chapterEl = document.getElementById('loading-chapter-title');
+      const flavorEl = document.getElementById('loading-flavor-text');
+
+      chapterEl.textContent = cfg.title;
+      flavorEl.textContent = cfg.quote;
+      barFill.style.width = '0%';
+      percentEl.textContent = '0%';
+      loadingScreen.classList.remove('hidden');
+
+      let pct = 0;
+      const transTimer = setInterval(() => {
+        pct += 8;
+        if (pct > 100) pct = 100;
+        barFill.style.width = `${pct}%`;
+        percentEl.textContent = `${pct}%`;
+
+        if (pct >= 100) {
+          clearInterval(transTimer);
+          // Relocate Watson & companion to the new chapter's district scene
+          state.player.x = cfg.spawnX;
+          state.player.y = cfg.spawnY;
+          state.player.dir = 'down';
+          state.player.history = [];
+          state.ally.x = cfg.spawnX - 36;
+          state.ally.y = cfg.spawnY;
+
+          // Snap camera immediately to the new district
+          const worldW = MAP_COLS * TILE_SIZE;
+          const worldH = MAP_ROWS * TILE_SIZE;
+          state.camera.x = Math.max(0, Math.min(worldW - gameCanvas.width, state.player.x - gameCanvas.width / 2));
+          state.camera.y = Math.max(0, Math.min(worldH - gameCanvas.height, state.player.y - gameCanvas.height / 2));
+
+          setTimeout(() => {
+            loadingScreen.classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+            state.paused = false;
+            updateHud();
+            showToast(cfg.title, cfg.toastBody);
+          }, 220);
+        }
+      }, 65);
+    }
+
+    /**
+     * =========================================================================
+     * 9. DIALOGUE SYSTEM, CLUE DISCOVERY & VICTORY FLOW
+     * =========================================================================
+     */
+    function triggerInteraction() {
+      if (!state.running) return;
+
+      if (state.cutscene) {
+        advanceCutscene();
+        return;
+      }
+
+      // If dialogue is currently open, advance or close it
+      if (state.activeDialogue) {
+        advanceDialogue();
+        return;
+      }
+
+      if (!state.nearbyTarget) return;
+
+      if (state.nearbyTarget.type === 'gate') {
+        const act3Clues = getActCluesCount(3);
+        openSimpleDialogue({
+          name: 'Locked Iron Gate',
+          role: 'Old Thames Warehouse',
+          coatColor: '#7f1d1d',
+          vestColor: '#fde68a',
+          hatColor: '#f59e0b',
+          voiceProfile: { gender: 'male', pitch: 0.9, rate: 0.98 },
+          lines: state.currentAct < 3
+            ? [
+                "A heavy wrought-iron gate bars entry to the Old Thames Warehouse.",
+                `You are currently in Act ${state.currentAct}. Follow the active clues across London before storming the docks!`
+              ]
+            : [
+                `A heavy wrought-iron gate bars entry to the Old Thames Warehouse. (Act III Clues: ${act3Clues}/3)`,
+                "Gather all 3 final clues from Mycroft Holmes, Cabby Arthur, and Sweeper Pip to unlock the gate!"
+              ]
+        });
+        return;
+      }
+
+      if (state.nearbyTarget.type === 'npc') {
+        const npc = state.nearbyTarget.data;
+
+        // Check if this is an Act Finale Decoy/Trap trigger!
+        if (npc.requiresCluesForAct) {
+          const collected = getActCluesCount(npc.requiresCluesForAct);
+          if (collected < 3) {
+            openSimpleDialogue({
+              name: npc.name,
+              role: npc.role,
+              coatColor: npc.coatColor,
+              vestColor: npc.vestColor,
+              hatColor: npc.hatColor,
+              hatStyle: 'deerstalker',
+              voiceProfile: { gender: 'male', pitch: 0.92, rate: 1.0 },
+              lines: [
+                `A tall figure stands motionless in the swirling London fog... (${collected}/3 Act ${npc.requiresCluesForAct} clues gathered)`,
+                "Better gather all 3 clues from this Act's witnesses before approaching closer—it could be a trap!"
+              ]
+            });
+            return;
+          } else {
+            // Trigger Cinematic Moriarty Cutscene!
+            startMoriartyCutscene(npc.requiresCluesForAct);
+            return;
+          }
+        }
+
+        startNpcDialogue(npc);
+      }
+    }
+
+    function openSimpleDialogue(customObj) {
+      state.paused = true;
+      state.activeDialogue = {
+        npc: customObj,
+        lineIndex: 0,
+        typing: false,
+        fullText: ''
+      };
+      document.getElementById('dialogue-modal').classList.remove('hidden');
+      document.getElementById('dialogue-speaker').textContent = customObj.name.toUpperCase();
+      document.getElementById('dialogue-role').textContent = customObj.role;
+      document.getElementById('dialogue-clue-badge').classList.add('hidden');
+      drawPortrait(customObj);
+      renderDialogueLine();
+    }
+
+    function startNpcDialogue(npc) {
+      state.paused = true;
+      audio.playSfx('confirm');
+      state.activeDialogue = {
+        npc,
+        lineIndex: 0,
+        typing: false,
+        fullText: ''
+      };
+
+      document.getElementById('dialogue-modal').classList.remove('hidden');
+      document.getElementById('dialogue-speaker').textContent = npc.name.toUpperCase();
+      document.getElementById('dialogue-role').textContent = npc.role;
+
+      const clueBadge = document.getElementById('dialogue-clue-badge');
+      if (npc.clueId && npc.clueAct === state.currentAct && !state.cluesFound.includes(npc.clueId)) {
+        clueBadge.classList.remove('hidden');
+      } else {
+        clueBadge.classList.add('hidden');
+      }
+
+      drawPortrait(npc);
+      renderDialogueLine();
+    }
+
+    function renderDialogueLine() {
+      const d = state.activeDialogue;
+      if (!d) return;
+      const textEl = document.getElementById('dialogue-text');
+      const nextBtn = document.getElementById('btn-dialogue-next');
+      const line = d.npc.lines[d.lineIndex];
+
+      d.fullText = line;
+      d.typing = true;
+      textEl.textContent = '';
+      clearInterval(state.typewriterTimer);
+
+      // Speak line aloud immediately as the dialogue confronts the player
+      voiceEngine.speak(line, d.npc.voiceProfile);
+
+      let charIdx = 0;
+      state.typewriterTimer = setInterval(() => {
+        if (charIdx < line.length) {
+          textEl.textContent += line[charIdx];
+          if (charIdx % 3 === 0) audio.playSfx('blip');
+          charIdx++;
+        } else {
+          clearInterval(state.typewriterTimer);
+          d.typing = false;
+        }
+      }, 22);
+
+      const isLast = d.lineIndex === d.npc.lines.length - 1;
+      nextBtn.textContent = isLast
+        ? (d.npc.isSherlock ? 'SOLVE CASE [E] ★' : 'CLOSE [E] ✓')
+        : 'NEXT [E] ▶';
+    }
+
+    function advanceDialogue() {
+      const d = state.activeDialogue;
+      if (!d) return;
+
+      // Instant finish typewriter if still typing
+      if (d.typing) {
+        clearInterval(state.typewriterTimer);
+        document.getElementById('dialogue-text').textContent = d.fullText;
+        d.typing = false;
+        return;
+      }
+
+      // Move to next line
+      if (d.lineIndex < d.npc.lines.length - 1) {
+        d.lineIndex++;
+        audio.playSfx('confirm');
+        renderDialogueLine();
+        return;
+      }
+
+      // End of dialogue: stop voice, award clue or trigger victory
+      voiceEngine.stop();
+      const npc = d.npc;
+      document.getElementById('dialogue-modal').classList.add('hidden');
+      state.activeDialogue = null;
+      state.paused = false;
+
+      if (npc.isSherlock) {
+        triggerVictory();
+        return;
+      }
+
+      if (npc.clueId && npc.clueAct === state.currentAct && !state.cluesFound.includes(npc.clueId)) {
+        npc.talked = true;
+        state.cluesFound.push(npc.clueId);
+        audio.playSfx('clue');
+        updateHud();
+
+        const clueObj = CLUES_DB[npc.clueId];
+        showToast(`ACT ${state.currentAct} CLUE RECORDED!`, `${clueObj.icon} ${clueObj.title} added to Notebook.`);
+
+        const actCount = getActCluesCount(state.currentAct);
+        if (actCount >= 3) {
+          audio.setMood('suspense');
+          if (state.currentAct === 1) {
+            setTimeout(() => {
+              showToast('ACT I LEAD FOUND!', 'A silhouette matching Sherlock appeared in Bloomsbury Square!');
+            }, 2200);
+          } else if (state.currentAct === 2) {
+            setTimeout(() => {
+              showToast('ACT II LEAD FOUND!', "Investigate the shadow outside St. Paul's Clocktower (NE)!");
+            }, 2200);
+          } else if (state.currentAct === 3 && !state.gateUnlocked) {
+            unlockWarehouseGate();
+          }
+        }
+      }
+    }
+
+    function unlockWarehouseGate() {
+      state.gateUnlocked = true;
+      worldMap[21][36] = 0;
+      worldMap[21][37] = 0;
+      setTimeout(() => {
+        audio.playSfx('unlock');
+        showToast('WAREHOUSE GATE UNLOCKED!', 'Enter the Old Thames Warehouse (Southeast) to rescue Sherlock!');
+        updateHud();
+      }, 2200);
+    }
+
+    function showToast(title, body) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    function updateHud() {
+      const actNum = state.currentAct;
+      const actCount = getActCluesCount(actNum);
+      const actRoman = actNum === 1 ? 'ACT I' : actNum === 2 ? 'ACT II' : 'ACT III';
+
+      document.getElementById('hud-act-badge').textContent = actRoman;
+      document.getElementById('hud-clue-count').textContent = `${actCount}/3`;
+      document.getElementById('notebook-progress-pill').textContent = `${actRoman}: ${actCount} / 3 CLUES`;
+
+      const objEl = document.getElementById('hud-objective-text');
+      if (actNum === 1) {
+        objEl.textContent = actCount < 3
+          ? `Act I: Question Mrs. Hudson, Barnaby & Higgins (${actCount}/3 clues).`
+          : 'Act I Ready: Investigate the silhouette inside Bloomsbury Square!';
+      } else if (actNum === 2) {
+        objEl.textContent = actCount < 3
+          ? `Act II: Question Irene Adler, Dr. Verner & Lestrade (${actCount}/3 clues).`
+          : "Act II Ready: Approach the shadow at St. Paul's Clocktower (NE)!";
+      } else {
+        objEl.textContent = !state.gateUnlocked
+          ? `Act III: Question Mycroft, Cabby Arthur & Pip (${actCount}/3 clues).`
+          : 'FINALE: Enter the unlocked Old Thames Warehouse (SE) & rescue Sherlock!';
+      }
+
+      if (actCount >= 3) {
+        document.getElementById('notebook-deduction-status').textContent =
+          actNum === 3
+            ? 'All clues deduced! Enter the Old Thames Warehouse (SE) to rescue Sherlock!'
+            : `All Act ${actNum} clues deduced! Approach the lead marked with [★] on the map.`;
+      } else {
+        document.getElementById('notebook-deduction-status').textContent =
+          `Collect ${3 - actCount} more clue(s) in ${actRoman} to advance the story.`;
+      }
+    }
+
+    function toggleNotebook() {
+      if (!state.running || state.activeDialogue) return;
+      const modal = document.getElementById('notebook-modal');
+      const isOpen = !modal.classList.contains('hidden');
+
+      if (isOpen) {
+        modal.classList.add('hidden');
+        state.paused = false;
+        audio.playSfx('confirm');
+      } else {
+        renderNotebookEntries();
+        modal.classList.remove('hidden');
+        state.paused = true;
+        audio.playSfx('confirm');
+      }
+    }
+
+    function renderNotebookEntries() {
+      const listEl = document.getElementById('notebook-clues-list');
+      listEl.innerHTML = '';
+
+      Object.values(CLUES_DB).forEach(clue => {
+        if (clue.act > state.currentAct) return;
+        const found = state.cluesFound.includes(clue.id);
+        const card = document.createElement('div');
+        card.className = found
+          ? 'p-3.5 rounded bg-slate-900/95 border border-amber-500/70 flex items-start gap-3'
+          : 'p-3.5 rounded bg-slate-950/60 border border-slate-800 flex items-start gap-3 opacity-60';
+
+        card.innerHTML = `
+          <div class="w-10 h-10 rounded bg-slate-800 border border-amber-500/40 flex items-center justify-center text-2xl shrink-0">
+            ${found ? clue.icon : '❓'}
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-pixel text-[9px] px-1.5 py-0.5 rounded bg-amber-950 border border-amber-500/40 text-amber-300">
+                ACT ${clue.act}
+              </span>
+              <h4 class="font-pixel text-xs ${found ? 'text-amber-300' : 'text-slate-400'}">
+                ${found ? clue.title : 'UNDISCOVERED CLUE'}
+              </h4>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-amber-200/80">
+                ${found ? clue.source : 'Question London locals'}
+              </span>
+            </div>
+            <p class="text-lg text-slate-300 mt-1 leading-snug">
+              ${found ? clue.description : 'Speak with witnesses marked with [!] across London.'}
+            </p>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function triggerVictory() {
+      state.paused = true;
+      audio.playSfx('clue');
+
+      const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+
+      document.getElementById('victory-clues').textContent = `${state.cluesFound.length} / 9`;
+      document.getElementById('victory-time').textContent = `${mins}:${secs}`;
+      document.getElementById('victory-modal').classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 9. SCREEN TRANSITIONS (Home -> Loading -> Main Game)
+     * =========================================================================
+     */
+    function startInvestigationSequence() {
+      audio.playSfx('confirm');
+      document.getElementById('home-screen').classList.add('hidden');
+      const loadingScreen = document.getElementById('loading-screen');
+      loadingScreen.classList.remove('hidden');
+
+      const flavorQuotes = [
+        '"Consulting the London street map..."',
+        '"Lighting the gas lamps of Baker Street..."',
+        '"Gathering Inspector Lestrade & Wiggins..."',
+        '"Examining footprints in the Thames fog..."'
+      ];
+
+      const barFill = document.getElementById('loading-bar-fill');
+      const percentEl = document.getElementById('loading-percent');
+      const flavorEl = document.getElementById('loading-flavor-text');
+
+      let progress = 0;
+      let quoteIdx = 0;
+      flavorEl.textContent = flavorQuotes[0];
+
+      const loadTimer = setInterval(() => {
+        progress += 4;
+        if (progress > 100) progress = 100;
+        barFill.style.width = `${progress}%`;
+        percentEl.textContent = `${progress}%`;
+
+        const nextQuoteIdx = Math.min(flavorQuotes.length - 1, Math.floor(progress / 26));
+        if (nextQuoteIdx !== quoteIdx) {
+          quoteIdx = nextQuoteIdx;
+          flavorEl.textContent = flavorQuotes[quoteIdx];
+        }
+
+        if (progress >= 100) {
+          clearInterval(loadTimer);
+          setTimeout(() => {
+            loadingScreen.classList.add('hidden');
+            launchMainGame();
+          }, 300);
+        }
+      }, 95); // ~2.5 seconds total loading screen
+    }
+
+    function launchMainGame() {
+      document.getElementById('game-screen').classList.remove('hidden');
+      resizeGameCanvas();
+      resetGame();
+      state.running = true;
+      lastFrameTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 10. EVENT LISTENERS (Keyboard, Buttons, Sound, Mobile Touch)
+     * =========================================================================
+     */
+    function syncAudioButtons(isOn) {
+      document.getElementById('sound-icon-home').textContent = isOn ? '🔊' : '🔇';
+      document.getElementById('sound-label-home').textContent = isOn ? 'Theme & Rain: ON' : 'Theme & Rain: OFF';
+      document.getElementById('sound-icon-game').textContent = isOn ? '🔊' : '🔇';
+    }
+
+    function syncVoiceButtons(isOn) {
+      document.getElementById('voice-icon-home').textContent = isOn ? '🗣️' : '🤐';
+      document.getElementById('voice-label-home').textContent = isOn ? 'Voice: ON' : 'Voice: OFF';
+      document.getElementById('voice-icon-game').textContent = isOn ? '🗣️' : '🤐';
+      document.getElementById('voice-label-game').textContent = isOn ? 'VOICE: ON' : 'VOICE: OFF';
+    }
+
+    document.getElementById('btn-sound-home').addEventListener('click', () => {
+      syncAudioButtons(audio.toggle());
+    });
+    document.getElementById('btn-sound-game').addEventListener('click', () => {
+      syncAudioButtons(audio.toggle());
+    });
+
+    document.getElementById('btn-voice-home').addEventListener('click', () => {
+      const enabled = voiceEngine.toggle();
+      syncVoiceButtons(enabled);
+      if (enabled) voiceEngine.speak("Voice dialogues enabled, Doctor Watson.", { gender: 'male', pitch: 0.95 });
+    });
+    document.getElementById('btn-voice-game').addEventListener('click', () => {
+      const enabled = voiceEngine.toggle();
+      syncVoiceButtons(enabled);
+    });
+
+    document.getElementById('btn-replay-voice').addEventListener('click', () => {
+      if (state.activeDialogue && state.activeDialogue.fullText) {
+        voiceEngine.speak(state.activeDialogue.fullText, state.activeDialogue.npc.voiceProfile);
+      }
+    });
+
+    document.getElementById('btn-how-to-play').addEventListener('click', () => {
+      audio.playSfx('confirm');
+      document.getElementById('how-to-play-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-howto').addEventListener('click', () => {
+      audio.playSfx('confirm');
+      document.getElementById('how-to-play-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', startInvestigationSequence);
+
+    document.getElementById('btn-switch-ally').addEventListener('click', () => {
+      state.allyIndex = (state.allyIndex + 1) % ALLIES.length;
+      document.getElementById('hud-ally-name').textContent = ALLIES[state.allyIndex].name;
+      audio.playSfx('confirm');
+    });
+
+    document.getElementById('btn-open-notebook').addEventListener('click', toggleNotebook);
+    document.getElementById('btn-close-notebook').addEventListener('click', toggleNotebook);
+    document.getElementById('btn-interact-action').addEventListener('click', triggerInteraction);
+    document.getElementById('btn-dialogue-next').addEventListener('click', advanceDialogue);
+    document.getElementById('btn-cutscene-next').addEventListener('click', advanceCutscene);
+    document.getElementById('btn-skip-cutscene').addEventListener('click', () => {
+      if (state.cutscene) finishCutsceneAndAdvanceAct(state.cutscene.actCompleted);
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      document.getElementById('victory-modal').classList.add('hidden');
+      resetGame();
+      audio.playSfx('confirm');
+    });
+
+    // Keyboard Controls (WASD / Arrows / E / Space / Enter / C / Tab)
+    window.addEventListener('keydown', (e) => {
+      state.keys[e.code] = true;
+
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) {
+        if (state.running) e.preventDefault();
+      }
+
+      if (!state.running) return;
+
+      if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') {
+        if (document.getElementById('notebook-modal').classList.contains('hidden')) {
+          triggerInteraction();
+        }
+      } else if (e.code === 'KeyC' || e.code === 'Tab') {
+        toggleNotebook();
+      } else if (e.code === 'Escape') {
+        if (!document.getElementById('notebook-modal').classList.contains('hidden')) {
+          toggleNotebook();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      state.keys[e.code] = false;
+    });
+
+    // Touch / Mobile D-Pad Listeners
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const keyMap = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+      const code = keyMap[dir];
+
+      const press = (ev) => { ev.preventDefault(); state.keys[code] = true; };
+      const release = (ev) => { ev.preventDefault(); state.keys[code] = false; };
+
+      btn.addEventListener('touchstart', press, { passive: false });
+      btn.addEventListener('touchend', release, { passive: false });
+      btn.addEventListener('mousedown', press);
+      btn.addEventListener('mouseup', release);
+      btn.addEventListener('mouseleave', release);
+    });
+
+    document.getElementById('mobile-btn-talk').addEventListener('click', triggerInteraction);
+    document.getElementById('mobile-btn-notebook').addEventListener('click', toggleNotebook);
+
+    window.addEventListener('resize', () => {
+      resizeTitleCanvas();
+      if (state.running) resizeGameCanvas();
+    });
+
+    // Boot Title Screen Animation on Load
+    window.onload = () => {
+      resizeTitleCanvas();
+      drawTitleBackground();
+    };
+  </script>
+</body>
+</html>
